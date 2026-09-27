@@ -1,11 +1,23 @@
 import express from "express";
-import { loginUser, registerUser, verifyEmail } from "../controllers/auth.controller.js";
+import {
+    googleCallback,
+  loginUser,
+  registerUser,
+  verifyEmail,
+} from "../controllers/auth.controller.js";
 import { registerValidator } from "../validator/auth.validator.js";
+import passport from "passport";
 
 const authRouter = express.Router();
 
+authRouter.get(
+  "/google",
+  passport.authenticate("google", { scope: ["profile", "email"] }),
+);
+authRouter.get('/google/callback',
+  passport.authenticate('google', { session: false }),googleCallback)
 authRouter.post("/register", registerValidator, registerUser);
-authRouter.get("/verify-email",verifyEmail)
-authRouter.post("/login",loginUser)
+authRouter.get("/verify-email", verifyEmail);
+authRouter.post("/login", loginUser);
 
 export default authRouter;

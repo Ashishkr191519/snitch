@@ -12,6 +12,7 @@ const Login = () => {
     showPassword,
     setShowPassword,
     handleLogin,
+    navigate
   } = useAuth();
 
   return (
@@ -215,6 +216,7 @@ const Login = () => {
 
           <button
             type="button"
+              onClick={() => window.location.href = "/api/auth/google"}
             className="group flex h-12 w-full items-center justify-center gap-2.5 rounded-lg bg-gray-100 px-4 text-sm font-medium text-gray-900 transition-all duration-150 hover:bg-gray-200 hover:shadow-sm"
           >
             {/* Google Icon */}

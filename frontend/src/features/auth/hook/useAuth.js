@@ -62,6 +62,7 @@ export const useAuth = () => {
     }
   };
 
+
   return {
     handleRegister,
     register,
@@ -73,6 +74,7 @@ export const useAuth = () => {
     showPassword,
     setShowConfirmPassword,
     setShowPassword,
-    handleLogin
+    handleLogin,
+    navigate
   };
 };

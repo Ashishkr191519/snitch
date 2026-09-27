@@ -1,0 +1,78 @@
+import { useDispatch } from "react-redux";
+import { loginUser, registerUser } from "../service/auth.api";
+import { setError, setLoading, setUser } from "../state/authSlice";
+import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+
+export const useAuth = () => {
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm({
+    defaultValues: {
+      isSeller: false,
+    },
+    mode: "onBlur",
+  });
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const dispatch = useDispatch();
+  const navigate = useNavigate()
+
+  const handleRegister = async (data) => {
+    try {
+      dispatch(setLoading(true));
+      dispatch(setError(null));
+
+      const { confirmPassword, ...payload } = data;
+
+      const res = await registerUser(payload);
+
+      dispatch(setUser(res.user));
+      reset();
+      navigate("/auth/login")
+      return res;
+    } catch (error) {
+      dispatch(
+        setError(error?.response?.data?.message || "Registration failed"),
+      );
+      throw error;
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+  const handleLogin = async (data) => {
+    try {
+      dispatch(setLoading(true));
+      dispatch(setError(null));
+      const res = await loginUser(data);
+      dispatch(setUser(res.user));
+      navigate("/home")
+      return res;
+    } catch (error) {
+      dispatch(setError(error?.response?.data?.message || "Login failed"));
+      throw error;
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
+  return {
+    handleRegister,
+    register,
+    handleSubmit,
+    watch,
+    errors,
+    isSubmitting,
+    showConfirmPassword,
+    showPassword,
+    setShowConfirmPassword,
+    setShowPassword,
+    handleLogin
+  };
+};

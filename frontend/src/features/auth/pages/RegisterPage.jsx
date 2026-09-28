@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { useAuth } from "../hook/useAuth";
+import GooleButton from "../components/GooleButton";
 
 const Register = () => {
   const {
@@ -87,263 +88,271 @@ const Register = () => {
 
           {/* ================= FORM ================= */}
 
-          <form
-            onSubmit={handleSubmit(handleRegister)}
-            className="space-y-5"
-            noValidate
-          >
-            {/* FULL NAME */}
+          <div className="flex flex-col gap-4 ">
+            <form
+              onSubmit={handleSubmit(handleRegister)}
+              className="space-y-5"
+              noValidate
+            >
+              {/* FULL NAME */}
 
-            <div>
-              <label
-                htmlFor="FullName"
-                className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-gray-800"
-              >
-                Full Name
-              </label>
-
-              <input
-                id="fullname"
-                type="text"
-                placeholder="Enter your full name"
-                {...register("fullname", {
-                  required: "Full name is required",
-
-                  minLength: {
-                    value: 3,
-                    message: "Full name must be at least 3 characters",
-                  },
-
-                  validate: (value) =>
-                    value.trim().length >= 3 ||
-                    "Please enter a valid full name",
-                })}
-                className={`h-12 w-full rounded-lg bg-gray-100 px-4 text-sm text-gray-900 outline-none placeholder:text-gray-400 transition focus:bg-white focus:ring-1 ${
-                  errors.fullname
-                    ? "ring-1 ring-red-500"
-                    : "focus:ring-gray-300"
-                }`}
-              />
-
-              {errors.fullname && (
-                <p className="mt-1.5 text-xs text-red-500">
-                  {errors.fullname.message}
-                </p>
-              )}
-            </div>
-
-            {/* EMAIL */}
-
-            <div>
-              <label
-                htmlFor="email"
-                className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-gray-800"
-              >
-                Email Address
-              </label>
-
-              <input
-                id="email"
-                type="email"
-                placeholder="Enter your email"
-                {...register("email", {
-                  required: "Email is required",
-
-                  pattern: {
-                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: "Please enter a valid email address",
-                  },
-                })}
-                className={`h-12 w-full rounded-lg bg-gray-100 px-4 text-sm text-gray-900 outline-none placeholder:text-gray-400 transition focus:bg-white focus:ring-1 ${
-                  errors.email ? "ring-1 ring-red-500" : "focus:ring-gray-300"
-                }`}
-              />
-
-              {errors.email && (
-                <p className="mt-1.5 text-xs text-red-500">
-                  {errors.email.message}
-                </p>
-              )}
-            </div>
-
-            {/* CONTACT */}
-
-            <div>
-              <label
-                htmlFor="contact"
-                className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-gray-800"
-              >
-                Contact Number
-              </label>
-
-              <div
-                className={`flex h-12 w-full overflow-hidden rounded-lg bg-gray-100 ${
-                  errors.contact
-                    ? "ring-1 ring-red-500"
-                    : "focus-within:ring-1 focus-within:ring-gray-300"
-                }`}
-              >
-                <div className="flex items-center gap-2 border-r border-gray-200 bg-gray-200/60 px-4">
-                  <span className="text-base">🇮🇳</span>
-
-                  <span className="text-sm font-medium text-gray-800">+91</span>
-                </div>
+              <div>
+                <label
+                  htmlFor="FullName"
+                  className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-gray-800"
+                >
+                  Full Name
+                </label>
 
                 <input
-                  id="contact"
-                  type="tel"
-                  maxLength={10}
-                  placeholder="Enter your contact number"
-                  {...register("contact", {
-                    required: "Contact number is required",
+                  id="fullname"
+                  type="text"
+                  placeholder="Enter your full name"
+                  {...register("fullname", {
+                    required: "Full name is required",
+
+                    minLength: {
+                      value: 3,
+                      message: "Full name must be at least 3 characters",
+                    },
+
+                    validate: (value) =>
+                      value.trim().length >= 3 ||
+                      "Please enter a valid full name",
+                  })}
+                  className={`h-12 w-full rounded-lg bg-gray-100 px-4 text-sm text-gray-900 outline-none placeholder:text-gray-400 transition focus:bg-white focus:ring-1 ${
+                    errors.fullname
+                      ? "ring-1 ring-red-500"
+                      : "focus:ring-gray-300"
+                  }`}
+                />
+
+                {errors.fullname && (
+                  <p className="mt-1.5 text-xs text-red-500">
+                    {errors.fullname.message}
+                  </p>
+                )}
+              </div>
+
+              {/* EMAIL */}
+
+              <div>
+                <label
+                  htmlFor="email"
+                  className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-gray-800"
+                >
+                  Email Address
+                </label>
+
+                <input
+                  id="email"
+                  type="email"
+                  placeholder="Enter your email"
+                  {...register("email", {
+                    required: "Email is required",
 
                     pattern: {
-                      value: /^[6-9]\d{9}$/,
-                      message: "Enter a valid 10-digit mobile number",
+                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                      message: "Please enter a valid email address",
                     },
                   })}
-                  className="min-w-0 flex-1 bg-transparent px-3.5 text-sm text-gray-900 outline-none placeholder:text-gray-400"
+                  className={`h-12 w-full rounded-lg bg-gray-100 px-4 text-sm text-gray-900 outline-none placeholder:text-gray-400 transition focus:bg-white focus:ring-1 ${
+                    errors.email ? "ring-1 ring-red-500" : "focus:ring-gray-300"
+                  }`}
                 />
+
+                {errors.email && (
+                  <p className="mt-1.5 text-xs text-red-500">
+                    {errors.email.message}
+                  </p>
+                )}
               </div>
 
-              {errors.contact && (
-                <p className="mt-1.5 text-xs text-red-500">
-                  {errors.contact.message}
-                </p>
-              )}
-            </div>
-
-            {/* PASSWORDS */}
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {/* PASSWORD */}
+              {/* CONTACT */}
 
               <div>
                 <label
-                  htmlFor="password"
+                  htmlFor="contact"
                   className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-gray-800"
                 >
-                  Password
+                  Contact Number
                 </label>
 
-                <div className="relative">
-                  <input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Create your password"
-                    {...register("password", {
-                      required: "Password is required",
+                <div
+                  className={`flex h-12 w-full overflow-hidden rounded-lg bg-gray-100 ${
+                    errors.contact
+                      ? "ring-1 ring-red-500"
+                      : "focus-within:ring-1 focus-within:ring-gray-300"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 border-r border-gray-200 bg-gray-200/60 px-4">
+                    <span className="text-base">🇮🇳</span>
 
-                      minLength: {
-                        value: 6,
-                        message: "Password must be at least 6 characters",
+                    <span className="text-sm font-medium text-gray-800">
+                      +91
+                    </span>
+                  </div>
+
+                  <input
+                    id="contact"
+                    type="tel"
+                    maxLength={10}
+                    placeholder="Enter your contact number"
+                    {...register("contact", {
+                      required: "Contact number is required",
+
+                      pattern: {
+                        value: /^[6-9]\d{9}$/,
+                        message: "Enter a valid 10-digit mobile number",
                       },
                     })}
-                    className={`h-12 w-full rounded-lg bg-gray-100 pl-4 pr-11 text-sm text-gray-900 outline-none placeholder:text-gray-400 transition focus:bg-white focus:ring-1 ${
-                      errors.password
-                        ? "ring-1 ring-red-500"
-                        : "focus:ring-gray-300"
-                    }`}
+                    className="min-w-0 flex-1 bg-transparent px-3.5 text-sm text-gray-900 outline-none placeholder:text-gray-400"
                   />
-
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 hover:text-gray-900"
-                  >
-                    {showPassword ? "Hide" : "Show"}
-                  </button>
                 </div>
 
-                {errors.password && (
+                {errors.contact && (
                   <p className="mt-1.5 text-xs text-red-500">
-                    {errors.password.message}
+                    {errors.contact.message}
                   </p>
                 )}
               </div>
 
-              {/* CONFIRM PASSWORD */}
+              {/* PASSWORDS */}
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {/* PASSWORD */}
+
+                <div>
+                  <label
+                    htmlFor="password"
+                    className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-gray-800"
+                  >
+                    Password
+                  </label>
+
+                  <div className="relative">
+                    <input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Create your password"
+                      {...register("password", {
+                        required: "Password is required",
+
+                        minLength: {
+                          value: 6,
+                          message: "Password must be at least 6 characters",
+                        },
+                      })}
+                      className={`h-12 w-full rounded-lg bg-gray-100 pl-4 pr-11 text-sm text-gray-900 outline-none placeholder:text-gray-400 transition focus:bg-white focus:ring-1 ${
+                        errors.password
+                          ? "ring-1 ring-red-500"
+                          : "focus:ring-gray-300"
+                      }`}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 hover:text-gray-900"
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+
+                  {errors.password && (
+                    <p className="mt-1.5 text-xs text-red-500">
+                      {errors.password.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* CONFIRM PASSWORD */}
+
+                <div>
+                  <label
+                    htmlFor="confirmPassword"
+                    className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-gray-800"
+                  >
+                    Confirm Password
+                  </label>
+
+                  <div className="relative">
+                    <input
+                      id="confirmPassword"
+                      type={showConfirmPassword ? "text" : "password"}
+                      placeholder="Confirm your password"
+                      {...register("confirmPassword", {
+                        required: "Please confirm your password",
+
+                        validate: (value) =>
+                          value === password || "Passwords do not match",
+                      })}
+                      className={`h-12 w-full rounded-lg bg-gray-100 pl-4 pr-11 text-sm text-gray-900 outline-none placeholder:text-gray-400 transition focus:bg-white focus:ring-1 ${
+                        errors.confirmPassword
+                          ? "ring-1 ring-red-500"
+                          : "focus:ring-gray-300"
+                      }`}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 hover:text-gray-900"
+                    >
+                      {showConfirmPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+
+                  {errors.confirmPassword && (
+                    <p className="mt-1.5 text-xs text-red-500">
+                      {errors.confirmPassword.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* ACCOUNT TYPE */}
 
               <div>
-                <label
-                  htmlFor="confirmPassword"
-                  className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-gray-800"
-                >
-                  Confirm Password
-                </label>
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-800">
+                  Account Type
+                </p>
 
-                <div className="relative">
+                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-gray-200 bg-gray-100 px-4 py-4 transition hover:bg-gray-200">
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      Register as Seller
+                    </p>
+
+                    <p className="mt-1 text-xs text-gray-500">
+                      Enable this if you want to sell products on SNITCH
+                    </p>
+                  </div>
+
                   <input
-                    id="confirmPassword"
-                    type={showConfirmPassword ? "text" : "password"}
-                    placeholder="Confirm your password"
-                    {...register("confirmPassword", {
-                      required: "Please confirm your password",
-
-                      validate: (value) =>
-                        value === password || "Passwords do not match",
-                    })}
-                    className={`h-12 w-full rounded-lg bg-gray-100 pl-4 pr-11 text-sm text-gray-900 outline-none placeholder:text-gray-400 transition focus:bg-white focus:ring-1 ${
-                      errors.confirmPassword
-                        ? "ring-1 ring-red-500"
-                        : "focus:ring-gray-300"
-                    }`}
+                    type="checkbox"
+                    {...register("isSeller")}
+                    className="h-5 w-5 cursor-pointer accent-black"
                   />
-
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 hover:text-gray-900"
-                  >
-                    {showConfirmPassword ? "Hide" : "Show"}
-                  </button>
-                </div>
-
-                {errors.confirmPassword && (
-                  <p className="mt-1.5 text-xs text-red-500">
-                    {errors.confirmPassword.message}
-                  </p>
-                )}
+                </label>
               </div>
-            </div>
+              {/* SUBMIT */}
 
-            {/* ACCOUNT TYPE */}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-black text-sm font-medium text-white shadow-md transition hover:bg-gray-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSubmitting ? "Creating Account..." : "Create Account"}
 
-            <div>
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-800">
-                Account Type
-              </p>
+                {!isSubmitting && <span>→</span>}
+              </button>
+            </form>
 
-              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-gray-200 bg-gray-100 px-4 py-4 transition hover:bg-gray-200">
-                <div>
-                  <p className="text-sm font-semibold text-gray-900">
-                    Register as Seller
-                  </p>
-
-                  <p className="mt-1 text-xs text-gray-500">
-                    Enable this if you want to sell products on SNITCH
-                  </p>
-                </div>
-
-                <input
-                  type="checkbox"
-                  {...register("isSeller")}
-                  className="h-5 w-5 cursor-pointer accent-black"
-                />
-              </label>
-            </div>
-            {/* SUBMIT */}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-black text-sm font-medium text-white shadow-md transition hover:bg-gray-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isSubmitting ? "Creating Account..." : "Create Account"}
-
-              {!isSubmitting && <span>→</span>}
-            </button>
-          </form>
+            <GooleButton />
+          </div>
 
           {/* LOGIN */}
 

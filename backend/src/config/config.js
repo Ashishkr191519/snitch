@@ -15,29 +15,30 @@ if (!process.env.GOOGLE_CLIENT_ID) {
 }
 
 if (!process.env.GOOGLE_CLIENT_SECRET) {
-  throw new Error("Google client secret URI is not found in enviornment variable");
+  throw new Error(
+    "Google client secret URI is not found in enviornment variable",
+  );
 }
 
 if (!process.env.GOOGLE_REFRESH_TOKEN) {
-  throw new Error("Google refresh Token URI is not found in enviornment variable");
+  throw new Error(
+    "Google refresh Token URI is not found in enviornment variable",
+  );
 }
 
 if (!process.env.GOOGLE_USER) {
   throw new Error("Google user is not found in enviornment variable");
 }
+if (!process.env.IMAGE_KIT_PRIVATE_KEY) {
+  throw new Error("Image kit private key is not found in enviornment variable");
+}
 
-
-
-export const ConfigDB =  {
-    
-    MONGO_URI:process.env.MONGO_URI,
-    JWT_SECRET:process.env.JWT_SECRET,
-    GOOGLE_CLIENT_ID:process.env.GOOGLE_CLIENT_ID,
-    GOOGLE_CLIENT_SECRET:process.env.GOOGLE_CLIENT_SECRET,
-    GOOGLE_REFRESH_TOKEN:process.env.GOOGLE_REFRESH_TOKEN,
-    GOOGLE_USER:process.env.GOOGLE_USER
-
-
-
-   
+export const ConfigDB = {
+  MONGO_URI: process.env.MONGO_URI,
+  JWT_SECRET: process.env.JWT_SECRET,
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+  GOOGLE_REFRESH_TOKEN: process.env.GOOGLE_REFRESH_TOKEN,
+  GOOGLE_USER: process.env.GOOGLE_USER,
+  IMAGE_KIT_PRIVATE_KEY:process.env.IMAGE_KIT_PRIVATE_KEY
 };

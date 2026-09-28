@@ -15,7 +15,7 @@ authRouter.get(
   passport.authenticate("google", { scope: ["profile", "email"] }),
 );
 authRouter.get('/google/callback',
-  passport.authenticate('google', { session: false }),googleCallback)
+  passport.authenticate('google', { session: false,failureRedirect:"http://localhost:5173/auth/login" }),googleCallback)
 authRouter.post("/register", registerValidator, registerUser);
 authRouter.get("/verify-email", verifyEmail);
 authRouter.post("/login", loginUser);

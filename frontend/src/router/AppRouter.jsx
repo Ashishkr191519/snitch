@@ -16,6 +16,10 @@ import Homepage from "../features/home/pages/Homepage";
 const AppRouter = () => {
   const router = createBrowserRouter([
     {
+      path:"/",
+      element:<App/>
+    },
+    {
       element: <AuthInitializer />,
       children: [
         {

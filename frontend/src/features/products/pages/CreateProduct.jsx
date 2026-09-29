@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useProduct } from "../hooks/useProduct";
-import { FileImage, MoveRight, ShieldCheck, Trash, User, Wallet } from "lucide-react";
+import { FileImage, Heart, MoveRight, ShieldCheck, Trash, User, Wallet } from "lucide-react";
 
 const CreateProduct = () => {
   const { handleCreateProduct } = useProduct();
@@ -732,7 +732,7 @@ const CreateProduct = () => {
                           className="w-7 h-7 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition"
                         >
                           <span className="material-symbols-outlined text-[16px]">
-                            favorite
+                            <Heart />
                           </span>
                         </button>
                       </div>

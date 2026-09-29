@@ -15,7 +15,6 @@ import {
   MoreVertical,
   CalendarDays,
   ChevronLeft,
-  Database,
   Trash2,
   ExternalLink,
 } from "lucide-react";
@@ -306,7 +305,7 @@ const SellerDashboard = () => {
           </div>
 
           {/* MERN INFO */}
-          <div className="bg-white rounded-xl p-5 shadow-[0_1px_3px_rgba(17,24,39,0.02)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          {/* <div className="bg-white rounded-xl p-5 shadow-[0_1px_3px_rgba(17,24,39,0.02)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-[#edeeef] flex items-center justify-center">
                 <Database size={18} />
@@ -332,7 +331,7 @@ const SellerDashboard = () => {
                 DB: snitch.products
               </span>
             </div>
-          </div>
+          </div> */}
         </div>
       </main>
 

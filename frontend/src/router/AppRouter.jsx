@@ -3,28 +3,83 @@ import App from "../App";
 import AuthLayout from "../app/layouts/AuthLayout";
 import LoginPage from "../features/auth/pages/LoginPage";
 import RegisterPage from "../features/auth/pages/RegisterPage";
+import CreateProduct from "../features/products/pages/CreateProduct";
+import SellerDashboard from "../features/products/pages/SellerDashboard";
+import PublicProtectedRoutes from "../app/protectedRoutes/PublicProtectedRoutes";
+import SellerLayout from "../app/layouts/SellerLayout";
+import SellerProtectedRoute from "../app/protectedRoutes/SellerProtectedRoute";
+import AuthInitializer from "../app/store/pages/AuthInitializer";
+import PrivateProtectedRoute from "../app/protectedRoutes/PrivateProtectedRoute";
+import MainLayout from "../app/layouts/MainLayout";
+import Homepage from "../features/home/pages/Homepage";
 
 const AppRouter = () => {
   const router = createBrowserRouter([
     {
-      path: "/",
-      element: <App />,
-    },
-    {
-      path: "/auth",
-      element: <AuthLayout />,
+      element: <AuthInitializer />,
       children: [
         {
-          path: "login",
-          element: <LoginPage />,
+          path: "/auth",
+          element: <PublicProtectedRoutes />,
+          children: [
+            {
+              path: "",
+              element: <AuthLayout />,
+              children: [
+                {
+                  path: "login",
+                  element: <LoginPage />,
+                },
+                {
+                  path: "register",
+                  element: <RegisterPage />,
+                },
+              ],
+            },
+          ],
         },
+
         {
-          path: "register",
-          element: <RegisterPage />,
+          path: "/home",
+          element: <PrivateProtectedRoute />,
+          children: [
+            {
+              path: "",
+              element: <MainLayout />,
+              children: [
+                {
+                  path: "",
+                  element: <Homepage />,
+                },
+              ],
+            },
+          ],
+        },
+
+        {
+          path: "/seller",
+          element: <SellerProtectedRoute />,
+          children: [
+            {
+              path: "",
+              element: <SellerLayout />,
+              children: [
+                {
+                  path: "create-product",
+                  element: <CreateProduct />,
+                },
+                {
+                  path: "dashboard",
+                  element: <SellerDashboard />,
+                },
+              ],
+            },
+          ],
         },
       ],
     },
   ]);
+
   return <RouterProvider router={router} />;
 };
 

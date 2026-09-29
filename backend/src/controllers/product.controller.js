@@ -14,7 +14,6 @@ export const createProduct = async (req, res) => {
         });
         return {
           url: result.url,
-
           alt: file.originalname,
         };
       }),
@@ -31,7 +30,8 @@ export const createProduct = async (req, res) => {
       seller: seller._id,
     });
     res.status(201).json({
-      message: product,
+      message: "Product created successfully",
+      product,
     });
   } catch (error) {
     console.error("Create Product Error:", error);
@@ -41,4 +41,15 @@ export const createProduct = async (req, res) => {
       error: error.message,
     });
   }
+};
+export const getSellerProducts = async (req, res) => {
+  const seller = req.user;
+
+  const products = await productModel.find({ seller: seller._id });
+
+  res.status(200).json({
+    message: "Product Fetched Successfully",
+    success: true,
+    products,
+  });
 };

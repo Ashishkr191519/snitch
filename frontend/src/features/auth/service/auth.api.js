@@ -14,3 +14,7 @@ export const loginUser = async (credential) => {
   const response = await authApiInstance.post("/login", credential);
   return response.data;
 };
+export const getMeUser = async () => {
+  const response = await authApiInstance.get("/getMe");
+  return response.data
+}

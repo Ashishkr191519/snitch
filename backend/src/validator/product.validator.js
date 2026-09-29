@@ -1,12 +1,16 @@
-import { body } from "express-validator";
+import { body, validationResult } from "express-validator";
 
+function validationRequest(req, res, next) {
+  const error = validationResult(req);
 
-function validationRequest (req,res,next){
-    const error = validationRequest(req)
-    if(!error.isEmpty()){
-        return res.status(400).json({message:"validation error"})
-    }
-    next()
+  if (!error.isEmpty()) {
+    return res.status(400).json({
+      message: "Validation error",
+      errors: error.array(),
+    });
+  }
+
+  next();
 }
 
 export const createProductValidator = [
@@ -22,7 +26,9 @@ export const createProductValidator = [
     .notEmpty()
     .withMessage("Product description is required")
     .isLength({ min: 10, max: 1000 })
-    .withMessage("Product description must be between 10 and 1000 characters"),
+    .withMessage(
+      "Product description must be between 10 and 1000 characters",
+    ),
 
   body("priceAmount")
     .notEmpty()
@@ -34,5 +40,6 @@ export const createProductValidator = [
     .optional()
     .isIn(["USD", "INR", "EUR"])
     .withMessage("Currency must be USD, INR or EUR"),
-    validationRequest
+
+  validationRequest,
 ];

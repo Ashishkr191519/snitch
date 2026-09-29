@@ -1,5 +1,5 @@
 import { useDispatch } from "react-redux";
-import { loginUser, registerUser } from "../service/auth.api";
+import { getMeUser, loginUser, registerUser } from "../service/auth.api";
 import { setError, setLoading, setUser } from "../state/authSlice";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
@@ -22,7 +22,7 @@ export const useAuth = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const dispatch = useDispatch();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   const handleRegister = async (data) => {
     try {
@@ -35,7 +35,7 @@ export const useAuth = () => {
 
       dispatch(setUser(res.user));
       reset();
-      navigate("/auth/login")
+      navigate("/auth/login");
       return res;
     } catch (error) {
       dispatch(
@@ -52,7 +52,6 @@ export const useAuth = () => {
       dispatch(setError(null));
       const res = await loginUser(data);
       dispatch(setUser(res.user));
-      navigate("/home")
       return res;
     } catch (error) {
       dispatch(setError(error?.response?.data?.message || "Login failed"));
@@ -62,7 +61,26 @@ export const useAuth = () => {
     }
   };
 
+  const handleGetMe = async () => {
+    try {
+      dispatch(setLoading(true));
+      dispatch(setError(null));
 
+      const res = await getMeUser();
+
+      dispatch(setUser(res.user));
+
+      return res;
+    } catch (error) {
+      dispatch(
+        setError(error?.response?.data?.message || "Failed to get user"),
+      );
+
+      dispatch(setUser(null));
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
   return {
     handleRegister,
     register,
@@ -75,6 +93,7 @@ export const useAuth = () => {
     setShowConfirmPassword,
     setShowPassword,
     handleLogin,
-    navigate
+    navigate,
+    handleGetMe,
   };
 };

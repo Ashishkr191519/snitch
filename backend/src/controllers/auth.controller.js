@@ -283,6 +283,7 @@ export const loginUser = async (req, res) => {
         id: user._id,
         fullname: user.fullname,
         email: user.email,
+        role: user.role,
       },
     });
   } catch (error) {
@@ -308,17 +309,40 @@ export const googleCallback = async (req, res) => {
       fullname: displayName,
       isVerified: true,
     });
-    const token = jwt.sign(
-      {
-        id: user._id,
-      },
-      ConfigDB.JWT_SECRET,
-      {
-        expiresIn: "7d",
-      },
-    );
-    res.cookie("token", token);
   }
 
-  res.redirect("http://localhost:5173/");
+  const token = jwt.sign(
+    {
+      id: user._id,
+    },
+    ConfigDB.JWT_SECRET,
+    {
+      expiresIn: "7d",
+    },
+  );
+
+  res.cookie("token", token);
+
+  if (user.role === "seller") {
+    return res.redirect("http://localhost:5173/seller/dashboard");
+  }
+
+  return res.redirect("http://localhost:5173/home");
+};
+export const getMe = async (req, res) => {
+  const userId = req.user.id;
+
+  const user = await userModel.findById(userId).select("-password");
+  if (!user) {
+    return res.status(404).json({
+      message: "User not found",
+      success: false,
+      err: "user not found",
+    });
+  }
+  return res.status(200).json({
+    message: "User found",
+    success: true,
+    user,
+  });
 };

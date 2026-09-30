@@ -1,8 +1,10 @@
 import express from "express";
-import { authenticateSeller } from "../middleware/auth.middleware.js";
+import { authenticateSeller, authenticateUser } from "../middleware/auth.middleware.js";
 import {
   createProduct,
+  getAllProduct,
   getSellerProducts,
+  getSpecificProductDetails,
 } from "../controllers/product.controller.js";
 import multer from "multer";
 import { createProductValidator } from "../validator/product.validator.js";
@@ -14,6 +16,8 @@ const upload = multer({
   },
 });
 
+// seller side product routes
+
 const productRouter = express.Router();
 
 productRouter.post(
@@ -23,6 +27,12 @@ productRouter.post(
   createProductValidator,
   createProduct,
 );
+
 productRouter.get("/seller", authenticateSeller, getSellerProducts);
+
+// Buyer Side Product Routes
+
+productRouter.get("/",authenticateUser,getAllProduct)
+productRouter.get("/:productId",authenticateUser,getSpecificProductDetails)
 
 export default productRouter;

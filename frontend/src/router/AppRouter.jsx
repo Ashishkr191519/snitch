@@ -12,6 +12,7 @@ import AuthInitializer from "../app/store/pages/AuthInitializer";
 import PrivateProtectedRoute from "../app/protectedRoutes/PrivateProtectedRoute";
 import MainLayout from "../app/layouts/MainLayout";
 import Homepage from "../features/home/pages/Homepage";
+import ProductDetails from "../features/home/pages/ProductDetails";
 
 const AppRouter = () => {
   const router = createBrowserRouter([
@@ -55,6 +56,10 @@ const AppRouter = () => {
                   path: "",
                   element: <Homepage />,
                 },
+                {
+                  path:"/home/:productId",
+                  element:<ProductDetails/>
+                }
               ],
             },
           ],

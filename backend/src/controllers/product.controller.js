@@ -53,3 +53,37 @@ export const getSellerProducts = async (req, res) => {
     products,
   });
 };
+export const getAllProduct = async (req, res) => {
+  const products = await productModel.find();
+  return res.status(200).json({
+    message: "Product fetched successfully",
+    success: true,
+    products,
+  });
+};
+export const getSpecificProductDetails = async (req, res) => {
+  try {
+    const { productId } = req.params;
+
+    const specificProduct = await productModel.findById(productId);
+
+    if (!specificProduct) {
+      return res.status(404).json({
+        message: "No Product Available",
+        success: false,
+      });
+    }
+
+    return res.status(200).json({
+      message: "Specific product detail fetched successfully",
+      success: true,
+      specificProduct,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to fetch product details",
+      success: false,
+      error: error.message,
+    });
+  }
+};

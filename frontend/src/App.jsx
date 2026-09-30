@@ -5,18 +5,15 @@ import "./App.css";
 const App = () => {
   const user = useSelector((state) => state.auth.user);
   const navigate = useNavigate();
-
   const handleContinueShopping = () => {
     if (!user) {
       navigate("/auth/login");
       return;
     }
-
     if (user.role === "seller") {
       navigate("/seller/dashboard");
       return;
     }
-
     navigate("/home");
   };
 

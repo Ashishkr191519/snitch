@@ -286,7 +286,7 @@ const ProductDetails = () => {
                     type="button"
                     onClick={() => selectImage(index)}
                     className={`
-                      group relative w-14 h-[72px] md:w-16 md:h-20
+                      group relative w-12 h-16 md:w-14 md:h-[72px]
                       shrink-0 bg-[#f3f3f3] overflow-hidden
                       transition-all duration-200 p-0.5
                       ${
@@ -311,20 +311,18 @@ const ProductDetails = () => {
 
               {/* MAIN IMAGE */}
 
-              <div className="relative w-full aspect-[4/5] bg-white overflow-hidden group select-none shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+              {/* MAIN IMAGE */}
+
+              <div className="relative w-full max-w-[430px] aspect-[4/5] bg-white overflow-hidden group select-none shadow-[0_2px_12px_rgba(0,0,0,0.03)] mx-auto">
                 {currentImage && (
                   <img
                     src={currentImage}
                     alt={images[currentIndex]?.alt || product.title}
                     className={`
-                      w-full h-full object-cover object-top
-                      transition-all duration-300
-                      ${
-                        zoomed
-                          ? "scale-125 cursor-zoom-out"
-                          : "scale-100 cursor-default"
-                      }
-                    `}
+        w-full h-full object-cover object-top
+        transition-all duration-300
+        ${zoomed ? "scale-125 cursor-zoom-out" : "scale-100 cursor-default"}
+      `}
                     onClick={() => setZoomed((prev) => !prev)}
                   />
                 )}

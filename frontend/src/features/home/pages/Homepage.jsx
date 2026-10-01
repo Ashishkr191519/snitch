@@ -12,15 +12,16 @@ import {
   Truck,
   Package,
   SlidersHorizontal,
-  Image as ImageIcon,
   ArrowUpRight,
   Rocket,
   RefreshCw,
   ShieldCheck,
   ChevronDown,
 } from "lucide-react";
+
 import ProductCard from "../components/ProductCard";
-import {useNavigate} from 'react-router'
+import { useNavigate } from "react-router";
+import Navbar from "../components/Navbar";
 
 const Homepage = () => {
   const { getAllBuyerProducts } = useAllProduct();
@@ -30,7 +31,8 @@ const Homepage = () => {
   const [wishlist, setWishlist] = useState([]);
   const [toast, setToast] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
-   const navigate = useNavigate();
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     getAllBuyerProducts();
@@ -116,7 +118,7 @@ const Homepage = () => {
         );
 
   return (
-    <div className="w-full min-h-screen bg-[#f8f9fa] text-[#191c1d] antialiased">
+    <div className="w-full min-h-screen bg-[#f8f9fa] text-[#222222] antialiased font-sans">
       {/* ===================================================== */}
       {/* NAVBAR */}
       {/* ===================================================== */}
@@ -133,87 +135,7 @@ const Homepage = () => {
 
         {/* Main Navbar */}
 
-        <div className="w-full bg-[#f8f9fa]/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-5 lg:px-6">
-            <div className="h-16 flex items-center justify-between gap-4">
-              {/* Logo */}
-
-              <div className="flex items-center">
-                <div className="text-2xl font-bold tracking-tight">SNITCH</div>
-              </div>
-
-              {/* Desktop Navigation */}
-
-              <nav className="hidden md:flex items-center gap-7 lg:gap-9">
-                {["Shop", "New Arrivals", "Men", "Women", "Collections"].map(
-                  (item) => (
-                    <a
-                      key={item}
-                      href="#catalog"
-                      className="text-sm text-gray-600 hover:text-black transition-colors"
-                    >
-                      {item}
-                    </a>
-                  ),
-                )}
-              </nav>
-
-              {/* Actions */}
-
-              <div className="flex items-center gap-1">
-                {/* Search */}
-
-                <button
-                  type="button"
-                  aria-label="Search"
-                  className="p-2 hover:text-gray-500 transition"
-                >
-                  <Search size={19} strokeWidth={1.8} />
-                </button>
-
-                {/* Wishlist */}
-
-                <button
-                  type="button"
-                  aria-label="Wishlist"
-                  className="p-2 relative hover:text-gray-500 transition"
-                >
-                  <Heart size={19} strokeWidth={1.8} />
-
-                  {wishlist.length > 0 && (
-                    <span className="absolute top-0 right-0 w-4 h-4 bg-black text-white text-[9px] rounded-full flex items-center justify-center">
-                      {wishlist.length}
-                    </span>
-                  )}
-                </button>
-
-                {/* Bag */}
-
-                <button
-                  type="button"
-                  aria-label="Shopping bag"
-                  className="p-2 relative hover:text-gray-500 transition"
-                >
-                  <ShoppingBag size={19} strokeWidth={1.8} />
-
-                  <span className="absolute top-0 right-0 w-4 h-4 bg-black text-white text-[9px] rounded-full flex items-center justify-center">
-                    0
-                  </span>
-                </button>
-
-                {/* Profile */}
-
-                <button
-                  type="button"
-                  aria-label="Profile"
-                  className="hidden sm:flex ml-1 w-8 h-8 rounded-full bg-black text-white items-center justify-center"
-                >
-                  <User size={16} strokeWidth={1.8} />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <Navbar wishlist={wishlist} />
       </header>
 
       {/* ===================================================== */}
@@ -265,7 +187,7 @@ const Homepage = () => {
                 {/* Hero Main */}
 
                 <div className="max-w-xl space-y-5 my-auto py-8">
-                  <h1 className="text-[38px] sm:text-[52px] lg:text-[64px] xl:text-[70px] leading-[0.95] tracking-tight font-extrabold uppercase">
+                  <h1 className="font-display text-[38px] sm:text-[52px] lg:text-[64px] xl:text-[70px] leading-[0.95] tracking-tight font-semibold uppercase">
                     Wear Your
                     <br />
                     Statement.
@@ -279,7 +201,7 @@ const Homepage = () => {
                   <div className="pt-2 flex flex-wrap gap-3">
                     <a
                       href="#catalog"
-                      className="px-7 py-3 rounded-lg bg-white text-black text-sm font-semibold hover:bg-gray-200 transition-all flex items-center gap-2"
+                      className="px-7 py-3 rounded-lg bg-white text-black text-sm font-semibold hover:bg-emerald-700 hover:text-white transition-all flex items-center gap-2"
                     >
                       Shop Now
                       <ArrowRight size={17} strokeWidth={2} />
@@ -287,7 +209,7 @@ const Homepage = () => {
 
                     <a
                       href="#lookbook"
-                      className="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-sm font-semibold transition"
+                      className="px-6 py-3 rounded-lg bg-white/10 hover:bg-emerald-700 backdrop-blur-md text-white text-sm font-semibold transition"
                     >
                       Explore Collection
                     </a>
@@ -346,20 +268,20 @@ const Homepage = () => {
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-7">
             <div>
-              <span className="text-[10px] uppercase tracking-[0.15em] text-gray-500 font-semibold">
+              <span className="text-[10px] uppercase tracking-[0.15em] text-[#333333] font-semibold">
                 Curated Selection
               </span>
 
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight font-bold mt-2">
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight font-semibold mt-2 text-[#1f1f1f]">
                 Shop The Latest
               </h2>
 
-              <p className="text-sm text-gray-500 max-w-md mt-2">
+              <p className="text-sm text-[#333333] max-w-md mt-2">
                 Explore the latest styles curated for your everyday statement.
               </p>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-gray-500 bg-[#edeeef] px-3 py-2 rounded-lg w-fit">
+            <div className="flex items-center gap-2 text-xs text-[#333333] bg-[#edeeef] px-3 py-2 rounded-lg w-fit">
               <span className="w-2 h-2 rounded-full bg-black" />
               Showing
               <strong className="text-black">{filteredProducts.length}</strong>
@@ -381,7 +303,7 @@ const Homepage = () => {
                   className={`px-4 py-2 rounded-full text-xs whitespace-nowrap transition-all ${
                     active
                       ? "bg-black text-white shadow-sm"
-                      : "bg-[#f3f4f5] text-gray-600 hover:bg-[#edeeef]"
+                      : "bg-[#f3f4f5] text-[#333333] hover:bg-emerald-700 hover:text-white"
                   }`}
                 >
                   {category.label}
@@ -395,14 +317,14 @@ const Homepage = () => {
           <div className="flex items-center justify-between py-3 mb-7 bg-white rounded-xl px-3 sm:px-4 shadow-sm">
             <button
               type="button"
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#edeeef] text-sm"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#edeeef] text-[#222222] hover:bg-emerald-700 hover:text-white transition-colors"
             >
               <SlidersHorizontal size={16} strokeWidth={1.8} />
               Filters
             </button>
 
             <div className="relative">
-              <select className="appearance-none bg-[#edeeef] text-sm py-2 pl-3 pr-8 rounded-lg outline-none cursor-pointer">
+              <select className="appearance-none bg-[#edeeef] text-[#222222] text-sm py-2 pl-3 pr-8 rounded-lg outline-none cursor-pointer hover:bg-emerald-700 hover:text-white transition-colors">
                 <option>Recommended</option>
                 <option>Price: Low to High</option>
                 <option>Price: High to Low</option>
@@ -412,7 +334,7 @@ const Homepage = () => {
               <ChevronDown
                 size={14}
                 strokeWidth={1.8}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#222222]"
               />
             </div>
           </div>
@@ -426,12 +348,14 @@ const Homepage = () => {
               <Package
                 size={48}
                 strokeWidth={1.2}
-                className="mx-auto text-gray-300"
+                className="mx-auto text-[#555555]"
               />
 
-              <h3 className="text-xl font-semibold mt-4">No Products Found</h3>
+              <h3 className="text-xl font-semibold mt-4 text-[#222222]">
+                No Products Found
+              </h3>
 
-              <p className="text-sm text-gray-500 mt-2">
+              <p className="text-sm text-[#333333] mt-2">
                 There are currently no products available.
               </p>
             </div>
@@ -471,7 +395,7 @@ const Homepage = () => {
                 />
 
                 <div className="absolute bottom-4 left-4 px-4 py-2 rounded-lg bg-white/85 backdrop-blur-md">
-                  <span className="text-[9px] uppercase tracking-widest font-bold">
+                  <span className="text-[9px] uppercase tracking-widest font-bold text-[#222222]">
                     SNITCH • COLLECTION
                   </span>
                 </div>
@@ -483,33 +407,37 @@ const Homepage = () => {
                 <div className="flex items-center gap-2">
                   <span className="w-6 h-px bg-black" />
 
-                  <span className="text-[9px] uppercase tracking-widest text-gray-500 font-semibold">
+                  <span className="text-[9px] uppercase tracking-widest text-[#333333] font-semibold">
                     The Everyday Edit
                   </span>
                 </div>
 
-                <h2 className="text-3xl lg:text-4xl font-bold uppercase tracking-tight leading-none">
+                <h2 className="font-display text-3xl lg:text-4xl font-semibold text-[#1f1f1f] uppercase tracking-tight leading-none">
                   Elevated Essentials For Everyday Confidence
                 </h2>
 
-                <p className="text-sm sm:text-base text-gray-500 leading-relaxed">
+                <p className="text-sm sm:text-base text-[#333333] leading-relaxed">
                   Contemporary pieces designed to transition seamlessly from
                   everyday moments to nights out.
                 </p>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <span className="text-lg font-bold">Premium</span>
+                    <span className="text-lg font-bold text-[#222222]">
+                      Premium
+                    </span>
 
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-[#333333] mt-1">
                       Carefully selected materials and construction.
                     </p>
                   </div>
 
                   <div>
-                    <span className="text-lg font-bold">Modern</span>
+                    <span className="text-lg font-bold text-[#222222]">
+                      Modern
+                    </span>
 
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-[#333333] mt-1">
                       Designed around contemporary silhouettes.
                     </p>
                   </div>
@@ -518,7 +446,7 @@ const Homepage = () => {
                 <div>
                   <a
                     href="#catalog"
-                    className="inline-flex items-center gap-2 px-7 py-3 rounded-lg bg-black text-white text-sm font-semibold hover:bg-gray-800 transition"
+                    className="inline-flex items-center gap-2 px-7 py-3 rounded-lg bg-black text-white text-sm font-semibold hover:bg-emerald-700 transition"
                   >
                     Explore Collection
                     <ArrowUpRight size={17} strokeWidth={1.9} />
@@ -538,64 +466,64 @@ const Homepage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               {/* Premium */}
 
-              <div className="p-5 rounded-xl bg-white shadow-sm hover:-translate-y-1 transition-transform">
+              <div className="p-5 rounded-xl bg-white shadow-sm border border-transparent hover:-translate-y-1 hover:border-emerald-700 hover:shadow-md transition-all">
                 <div className="w-10 h-10 rounded-lg bg-[#edeeef] flex items-center justify-center">
                   <CheckCircle size={20} strokeWidth={1.8} />
                 </div>
 
-                <h4 className="text-sm uppercase font-bold mt-4">
+                <h4 className="text-sm uppercase font-bold mt-4 text-[#222222]">
                   Premium Quality
                 </h4>
 
-                <p className="text-xs text-gray-500 leading-relaxed mt-2">
+                <p className="text-xs text-[#333333] leading-relaxed mt-2">
                   Carefully selected materials and quality construction.
                 </p>
               </div>
 
               {/* Shipping */}
 
-              <div className="p-5 rounded-xl bg-white shadow-sm hover:-translate-y-1 transition-transform">
+              <div className="p-5 rounded-xl bg-white shadow-sm border border-transparent hover:-translate-y-1 hover:border-emerald-700 hover:shadow-md transition-all">
                 <div className="w-10 h-10 rounded-lg bg-[#edeeef] flex items-center justify-center">
                   <Rocket size={20} strokeWidth={1.8} />
                 </div>
 
-                <h4 className="text-sm uppercase font-bold mt-4">
+                <h4 className="text-sm uppercase font-bold mt-4 text-[#222222]">
                   Fast Shipping
                 </h4>
 
-                <p className="text-xs text-gray-500 leading-relaxed mt-2">
+                <p className="text-xs text-[#333333] leading-relaxed mt-2">
                   Fast and reliable delivery across India.
                 </p>
               </div>
 
               {/* Returns */}
 
-              <div className="p-5 rounded-xl bg-white shadow-sm hover:-translate-y-1 transition-transform">
+              <div className="p-5 rounded-xl bg-white shadow-sm border border-transparent hover:-translate-y-1 hover:border-emerald-700 hover:shadow-md transition-all">
                 <div className="w-10 h-10 rounded-lg bg-[#edeeef] flex items-center justify-center">
                   <RefreshCw size={20} strokeWidth={1.8} />
                 </div>
 
-                <h4 className="text-sm uppercase font-bold mt-4">
+                <h4 className="text-sm uppercase font-bold mt-4 text-[#222222]">
                   Easy Returns
                 </h4>
 
-                <p className="text-xs text-gray-500 leading-relaxed mt-2">
+                <p className="text-xs text-[#333333] leading-relaxed mt-2">
                   Simple and hassle-free return experience.
                 </p>
               </div>
 
               {/* Security */}
 
-              <div className="p-5 rounded-xl bg-white shadow-sm hover:-translate-y-1 transition-transform">
+              <div className="p-5 rounded-xl bg-white shadow-sm border border-transparent hover:-translate-y-1 hover:border-emerald-700 hover:shadow-md transition-all">
                 <div className="w-10 h-10 rounded-lg bg-[#edeeef] flex items-center justify-center">
                   <ShieldCheck size={20} strokeWidth={1.8} />
                 </div>
 
-                <h4 className="text-sm uppercase font-bold mt-4">
+                <h4 className="text-sm uppercase font-bold mt-4 text-[#222222]">
                   Secure Checkout
                 </h4>
 
-                <p className="text-xs text-gray-500 leading-relaxed mt-2">
+                <p className="text-xs text-[#333333] leading-relaxed mt-2">
                   Secure payments with trusted payment methods.
                 </p>
               </div>
@@ -616,7 +544,7 @@ const Homepage = () => {
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="text-[9px] uppercase tracking-wider text-gray-400">
+              <p className="text-[9px] uppercase tracking-wider text-gray-300">
                 Bag Updated
               </p>
 
@@ -636,9 +564,11 @@ const Homepage = () => {
             {/* Brand */}
 
             <div className="lg:col-span-2">
-              <div className="text-2xl font-bold">SNITCH</div>
+              <div className="text-2xl font-bold text-[#111111] hover:text-emerald-700 transition-colors cursor-pointer">
+                SNITCH
+              </div>
 
-              <p className="text-sm text-gray-500 max-w-sm mt-4 leading-relaxed">
+              <p className="text-sm text-[#333333] max-w-sm mt-4 leading-relaxed">
                 Wear Your Statement. Curated fashion, contemporary silhouettes,
                 and elevated essentials designed for modern living.
               </p>
@@ -687,9 +617,9 @@ const Homepage = () => {
           {/* Copyright */}
 
           <div className="pt-6 border-t border-gray-200 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="text-xs text-gray-500">India (INR ₹)</div>
+            <div className="text-xs text-[#333333]">India (INR ₹)</div>
 
-            <p className="text-xs text-gray-500 text-center">
+            <p className="text-xs text-[#333333] text-center">
               © 2026 SNITCH Inc. All rights reserved.
             </p>
           </div>
@@ -700,19 +630,13 @@ const Homepage = () => {
 };
 
 /* ========================================================= */
-/* PRODUCT CARD */
-/* ========================================================= */
-
-<ProductCard />;
-
-/* ========================================================= */
 /* FOOTER COLUMN */
 /* ========================================================= */
 
 const FooterColumn = ({ title, links }) => {
   return (
     <div>
-      <h3 className="text-[10px] uppercase tracking-wider font-semibold">
+      <h3 className="text-[10px] uppercase tracking-wider font-semibold text-[#222222]">
         {title}
       </h3>
 
@@ -721,7 +645,7 @@ const FooterColumn = ({ title, links }) => {
           <li key={link}>
             <a
               href="#"
-              className="text-xs text-gray-500 hover:text-black transition-colors"
+              className="text-xs text-[#333333] hover:text-emerald-700 transition-colors"
             >
               {link}
             </a>

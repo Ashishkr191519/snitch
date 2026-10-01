@@ -4,7 +4,7 @@ import { setError, setLoading, setUser } from "../state/authSlice";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-
+import { toast } from "react-toastify";
 export const useAuth = () => {
   const {
     register,
@@ -33,14 +33,18 @@ export const useAuth = () => {
 
       const res = await registerUser(payload);
 
-      dispatch(setUser(res.user));
+      toast.success("Registration successful! Please verify your email.");
+
       reset();
       navigate("/auth/login");
+
       return res;
     } catch (error) {
-      dispatch(
-        setError(error?.response?.data?.message || "Registration failed"),
-      );
+      const message = error?.response?.data?.message || "Registration failed";
+
+      dispatch(setError(message));
+      toast.error(message);
+
       throw error;
     } finally {
       dispatch(setLoading(false));

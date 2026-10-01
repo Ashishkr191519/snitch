@@ -490,11 +490,11 @@ const ProductDetails = () => {
               {/* STOCK */}
 
               <div className="flex items-center gap-2 py-2 px-3 bg-[#f3f3f3] w-fit mb-4">
-                <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping opacity-75" />
+                {/* <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping opacity-75" />
 
                 <span className="text-[10px] uppercase tracking-wider text-black font-semibold">
                   In Stock · Bengaluru Atelier Dispatch Ready
-                </span>
+                </span> */}
               </div>
 
               {/* SIZE + QUANTITY */}

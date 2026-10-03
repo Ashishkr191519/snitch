@@ -28,8 +28,11 @@ const ProductDetails = () => {
   const [product, setProduct] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // null = normal/base product
+  // object = selected variant
+  const [selectedVariant, setSelectedVariant] = useState(null);
+
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedSize, setSelectedSize] = useState("M");
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
 
@@ -39,6 +42,10 @@ const ProductDetails = () => {
   const [addedToBag, setAddedToBag] = useState(false);
   const [zoomed, setZoomed] = useState(false);
 
+  // ==========================================
+  // FETCH PRODUCT
+  // ==========================================
+
   useEffect(() => {
     const fetchProduct = async () => {
       try {
@@ -46,7 +53,20 @@ const ProductDetails = () => {
 
         const data = await getSpecificProduct(productId);
 
-        setProduct(data.specificProduct);
+        const fetchedProduct = data.specificProduct;
+
+        console.log("Product:", fetchedProduct);
+        console.log("Variants:", fetchedProduct?.variants);
+
+        setProduct(fetchedProduct);
+
+        // Product open hote hi base product selected rahega
+        setSelectedVariant(null);
+
+        setCurrentIndex(0);
+        setQuantity(1);
+        setZoomed(false);
+        setAddedToBag(false);
       } catch (error) {
         console.error("Failed to fetch product:", error);
       } finally {
@@ -54,23 +74,116 @@ const ProductDetails = () => {
       }
     };
 
-    fetchProduct();
+    if (productId) {
+      fetchProduct();
+    }
   }, [productId]);
 
+  // ==========================================
+  // CHECK VARIANT
+  // ==========================================
+
+  const isVariantSelected = Boolean(selectedVariant);
+
+  // ==========================================
+  // IMAGES
+  // ==========================================
+
   const images = useMemo(() => {
+    if (selectedVariant) {
+      if (selectedVariant.images?.length > 0) {
+        return selectedVariant.images.slice(0, 7);
+      }
+
+      return product?.images?.slice(0, 7) || [];
+    }
+
     return product?.images?.slice(0, 7) || [];
-  }, [product]);
+  }, [product, selectedVariant]);
 
   const currentImage = images[currentIndex]?.url;
 
-  const price = product?.price?.amount ?? 0;
-  const currency = product?.price?.currency ?? "INR";
+  // ==========================================
+  // PRICE
+  // ==========================================
+
+  const price = selectedVariant?.price?.amount ?? product?.price?.amount ?? 0;
+
+  const currency =
+    selectedVariant?.price?.currency ?? product?.price?.currency ?? "INR";
 
   const formatPrice = (amount) => {
     return Number(amount).toLocaleString("en-IN");
   };
 
-  const currencySymbol = currency === "INR" ? "₹" : currency;
+  const currencySymbol =
+    currency === "INR"
+      ? "₹"
+      : currency === "USD"
+        ? "$"
+        : currency === "EUR"
+          ? "€"
+          : currency;
+
+  // ==========================================
+  // STOCK
+  // ==========================================
+
+  // Base product ke liye stock restriction nahi hai.
+  // Variant select hone par variant stock use hoga.
+  const stock = isVariantSelected ? Number(selectedVariant?.stock ?? 0) : null;
+
+  const isOutOfStock = isVariantSelected && stock <= 0;
+
+  // IMPORTANT:
+  // Base product bhi purchase kiya ja sakta hai.
+  const canPurchase = !isVariantSelected || !isOutOfStock;
+
+  // ==========================================
+  // VARIANT ATTRIBUTES
+  // ==========================================
+
+  const getVariantAttributes = (variant) => {
+    if (!variant?.attributes) {
+      return {};
+    }
+
+    if (variant.attributes instanceof Map) {
+      return Object.fromEntries(variant.attributes);
+    }
+
+    return variant.attributes;
+  };
+
+  // ==========================================
+  // SELECT VARIANT
+  // ==========================================
+
+  const handleVariantSelect = (variant) => {
+    setSelectedVariant(variant);
+
+    setCurrentIndex(0);
+    setZoomed(false);
+    setQuantity(1);
+    setAddedToBag(false);
+  };
+
+  // ==========================================
+  // SELECT NORMAL PRODUCT
+  // ==========================================
+
+  const handleNormalProductSelect = () => {
+    setSelectedVariant(null);
+
+    setCurrentIndex(0);
+    setZoomed(false);
+    setQuantity(1);
+    setAddedToBag(false);
+  };
+
+  // ==========================================
+  // IMAGE FUNCTIONS
+  // ==========================================
 
   const selectImage = (index) => {
     setCurrentIndex(index);
@@ -78,28 +191,93 @@ const ProductDetails = () => {
   };
 
   const prevImage = () => {
+    if (images.length === 0) return;
+
     setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+
     setZoomed(false);
   };
 
   const nextImage = () => {
+    if (images.length === 0) return;
+
     setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+
     setZoomed(false);
   };
 
+  // ==========================================
+  // QUANTITY
+  // ==========================================
+
   const updateQuantity = (delta) => {
-    setQuantity((prev) => Math.max(1, Math.min(5, prev + delta)));
+    // Variant out of stock
+    if (isVariantSelected && isOutOfStock) {
+      return;
+    }
+
+    setQuantity((prev) => {
+      const newQuantity = prev + delta;
+
+      if (newQuantity < 1) {
+        return 1;
+      }
+
+      // Variant selected hai
+      if (isVariantSelected) {
+        if (stock > 0 && newQuantity > stock) {
+          return Math.min(5, stock);
+        }
+      }
+
+      // Maximum quantity 5
+      return Math.min(5, newQuantity);
+    });
   };
+
+  // ==========================================
+  // ACCORDION
+  // ==========================================
 
   const toggleAccordion = (id) => {
     setOpenAccordion((prev) => (prev === id ? null : id));
   };
 
+  // ==========================================
+  // WISHLIST
+  // ==========================================
+
   const toggleWishlist = () => {
     setIsWishlisted((prev) => !prev);
   };
 
+  // ==========================================
+  // ADD TO BAG
+  // ==========================================
+
   const addToBagAction = () => {
+    // Sirf out-of-stock variant ko block karo
+    if (!canPurchase) {
+      return;
+    }
+
+    const cartItem = {
+      productId: product._id,
+
+      // Base product ke liye null
+      variantId: selectedVariant?._id || null,
+
+      quantity,
+
+      price,
+
+      currency,
+
+      attributes: selectedVariant ? getVariantAttributes(selectedVariant) : {},
+    };
+
+    console.log("Adding to bag:", cartItem);
+
     setAddedToBag(true);
     setShowToast(true);
 
@@ -109,10 +287,39 @@ const ProductDetails = () => {
     }, 3200);
   };
 
+  // ==========================================
+  // BUY NOW
+  // ==========================================
+
   const buyNowAction = () => {
-    addToBagAction();
+    if (!canPurchase) {
+      return;
+    }
+
+    const checkoutItem = {
+      productId: product._id,
+
+      variantId: selectedVariant?._id || null,
+
+      quantity,
+
+      price,
+
+      currency,
+
+      attributes: selectedVariant ? getVariantAttributes(selectedVariant) : {},
+    };
+
+    console.log("Buy Now:", checkoutItem);
+
+    // Abhi checkout implementation nahi hai.
+    // Future mein yahan navigate kar sakte ho.
     window.location.hash = "#checkout-drawer";
   };
+
+  // ==========================================
+  // LOADING
+  // ==========================================
 
   if (isLoading) {
     return (
@@ -124,6 +331,10 @@ const ProductDetails = () => {
     );
   }
 
+  // ==========================================
+  // PRODUCT NOT FOUND
+  // ==========================================
+
   if (!product) {
     return (
       <div className="min-h-screen bg-[#f9f9f9] flex items-center justify-center">
@@ -134,9 +345,19 @@ const ProductDetails = () => {
     );
   }
 
+  // ==========================================
+  // CURRENT VARIANT ATTRIBUTES
+  // ==========================================
+
+  const selectedAttributes = selectedVariant
+    ? getVariantAttributes(selectedVariant)
+    : {};
+
   return (
     <div className="min-h-screen w-full bg-[#f9f9f9] text-[#1a1c1c] antialiased font-sans">
-      {/* HEADER */}
+      {/* ==========================================
+          HEADER
+      ========================================== */}
 
       <header className="fixed top-0 left-0 w-full z-50 bg-[#f9f9f9]/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
         <div className="h-16 w-full px-4 md:px-12 flex items-center justify-between">
@@ -203,33 +424,11 @@ const ProductDetails = () => {
             </div>
           </div>
         </div>
-
-        {/* BREADCRUMB */}
-
-        {/* <div className="w-full bg-[#f3f3f3] px-4 md:px-12 py-1 flex items-center gap-1 text-[#444748] text-[10px] uppercase tracking-[0.14em] overflow-x-auto whitespace-nowrap">
-          <a href="#" className="hover:text-black">
-            Shop
-          </a>
-
-          <span>/</span>
-
-          <a href="#" className="hover:text-black">
-            Men
-          </a>
-
-          <span>/</span>
-
-          <a href="#" className="hover:text-black">
-            Outerwear
-          </a>
-
-          <span>/</span>
-
-          <span className="text-black font-semibold">Product</span>
-        </div> */}
       </header>
 
-      {/* MAIN */}
+      {/* ==========================================
+          MAIN
+      ========================================== */}
 
       <main className="w-full pt-20 bg-[#f9f9f9]">
         <div className="w-full max-w-[1720px] mx-auto px-4 md:px-12 py-2 md:py-4">
@@ -244,10 +443,6 @@ const ProductDetails = () => {
               </span>
 
               <span className="text-[#dadada]">|</span>
-
-              {/* <span className="hidden md:inline whitespace-nowrap">
-                EDITION 03 · PIECE REF #SNT-CASHMERE-88
-              </span> */}
             </div>
 
             <div className="hidden sm:flex items-center gap-4 shrink-0">
@@ -259,6 +454,7 @@ const ProductDetails = () => {
                 }
               >
                 <Share2 size={13} strokeWidth={1.8} />
+
                 <span>Share</span>
               </button>
 
@@ -268,10 +464,14 @@ const ProductDetails = () => {
             </div>
           </div>
 
-          {/* MAIN GRID */}
+          {/* ==========================================
+              MAIN GRID
+          ========================================== */}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 pt-2 md:pt-4 items-start">
-            {/* GALLERY */}
+            {/* ==========================================
+                GALLERY
+            ========================================== */}
 
             <section
               aria-label="Product Gallery"
@@ -282,7 +482,7 @@ const ProductDetails = () => {
               <div className="flex md:flex-col gap-1 md:gap-2 overflow-x-auto md:overflow-y-auto md:max-h-[720px] shrink-0 select-none">
                 {images.map((image, index) => (
                   <button
-                    key={image._id || index}
+                    key={image._id || image.url || index}
                     type="button"
                     onClick={() => selectImage(index)}
                     className={`
@@ -311,18 +511,20 @@ const ProductDetails = () => {
 
               {/* MAIN IMAGE */}
 
-              {/* MAIN IMAGE */}
-
               <div className="relative w-full max-w-[430px] aspect-[4/5] bg-white overflow-hidden group select-none shadow-[0_2px_12px_rgba(0,0,0,0.03)] mx-auto">
                 {currentImage && (
                   <img
                     src={currentImage}
                     alt={images[currentIndex]?.alt || product.title}
                     className={`
-        w-full h-full object-cover object-top
-        transition-all duration-300
-        ${zoomed ? "scale-125 cursor-zoom-out" : "scale-100 cursor-default"}
-      `}
+                      w-full h-full object-cover object-top
+                      transition-all duration-300
+                      ${
+                        zoomed
+                          ? "scale-125 cursor-zoom-out"
+                          : "scale-100 cursor-default"
+                      }
+                    `}
                     onClick={() => setZoomed((prev) => !prev)}
                   />
                 )}
@@ -387,7 +589,9 @@ const ProductDetails = () => {
               </div>
             </section>
 
-            {/* PRODUCT INFORMATION */}
+            {/* ==========================================
+                PRODUCT INFORMATION
+            ========================================== */}
 
             <section
               aria-label="Product Specifications"
@@ -452,12 +656,6 @@ const ProductDetails = () => {
                 >
                   128 VERIFIED ATELIER REVIEWS
                 </a>
-
-                <span className="hidden md:inline text-[#dadada]">·</span>
-
-                {/* <span className="hidden md:inline text-[10px] text-[#444748]">
-                  SELLER: SNITCH ATELIER IN-HOUSE
-                </span> */}
               </div>
 
               {/* PRICE */}
@@ -487,22 +685,184 @@ const ProductDetails = () => {
                 {product.description}
               </p>
 
-              {/* STOCK */}
+              {/* ==========================================
+                  SELECTED VARIANT ATTRIBUTES
+              ========================================== */}
 
-              <div className="flex items-center gap-2 py-2 px-3 bg-[#f3f3f3] w-fit mb-4">
-                {/* <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping opacity-75" />
+              {selectedVariant &&
+                Object.keys(selectedAttributes).length > 0 && (
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {Object.entries(selectedAttributes).map(([key, value]) => (
+                      <div
+                        key={key}
+                        className="bg-[#f3f3f3] px-3 py-2 text-[10px] uppercase tracking-wider"
+                      >
+                        <span className="text-[#777]">{key}:</span>{" "}
+                        <span className="font-semibold text-black">
+                          {value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-                <span className="text-[10px] uppercase tracking-wider text-black font-semibold">
-                  In Stock · Bengaluru Atelier Dispatch Ready
-                </span> */}
+              {/* ==========================================
+                  STOCK
+              ========================================== */}
+
+              <div
+                className={`
+                  flex items-center gap-2
+                  py-2 px-3
+                  w-fit mb-4
+                  ${
+                    !isVariantSelected
+                      ? "bg-[#f3f3f3] text-[#777]"
+                      : isOutOfStock
+                        ? "bg-red-50 text-red-700"
+                        : "bg-[#f3f3f3] text-black"
+                  }
+                `}
+              >
+                <span
+                  className={`
+                    w-2 h-2 rounded-full
+                    ${
+                      !isVariantSelected
+                        ? "bg-[#999]"
+                        : isOutOfStock
+                          ? "bg-red-500"
+                          : "bg-emerald-600 animate-pulse"
+                    }
+                  `}
+                />
+
+                <span className="text-[10px] uppercase tracking-wider font-semibold">
+                  {!isVariantSelected
+                    ? "Original Product"
+                    : isOutOfStock
+                      ? "Out of Stock"
+                      : `${stock} Available`}
+                </span>
               </div>
 
-              {/* SIZE + QUANTITY */}
+              {/* ==========================================
+                  VARIANTS
+              ========================================== */}
 
-              <div className="flex flex-col gap-2 pb-4 border-b border-[#e8e8e8]">
+              {product.variants?.length > 0 && (
+                <div className="flex flex-col gap-2 pb-4 border-b border-[#e8e8e8]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] uppercase tracking-wider text-black font-semibold">
+                      Select Variant
+                    </span>
+
+                    <span className="text-[10px] text-[#777] uppercase tracking-wider">
+                      {product.variants.length}{" "}
+                      {product.variants.length === 1 ? "Option" : "Options"}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                    {/* ==========================================
+                        NORMAL PRODUCT
+                    ========================================== */}
+
+                    <button
+                      type="button"
+                      onClick={handleNormalProductSelect}
+                      className={`
+                        p-3 text-left border
+                        transition-all
+                        ${
+                          !selectedVariant
+                            ? "border-black bg-black text-white"
+                            : "border-[#e8e8e8] bg-[#f3f3f3] text-black hover:bg-[#e8e8e8]"
+                        }
+                      `}
+                    >
+                      <div className="flex flex-col gap-1">
+                        <span className="text-[9px] uppercase tracking-wider opacity-70">
+                          Product
+                        </span>
+
+                        <span className="text-[11px] font-semibold">
+                          Default
+                        </span>
+
+                        <div className="mt-2 pt-2 border-t border-current/20 text-[9px] uppercase tracking-wider">
+                          Original Product
+                        </div>
+                      </div>
+                    </button>
+
+                    {/* ==========================================
+                        ALL SELLER VARIANTS
+                    ========================================== */}
+
+                    {product.variants.map((variant, index) => {
+                      const attributes = getVariantAttributes(variant);
+
+                      const isSelected = selectedVariant?._id === variant._id;
+
+                      const variantStock = Number(variant.stock ?? 0);
+
+                      const variantOutOfStock = variantStock <= 0;
+
+                      return (
+                        <button
+                          key={variant._id || index}
+                          type="button"
+                          onClick={() => handleVariantSelect(variant)}
+                          className={`
+                              p-3 text-left border
+                              transition-all
+                              ${
+                                isSelected
+                                  ? "border-black bg-black text-white"
+                                  : variantOutOfStock
+                                    ? "border-[#e8e8e8] bg-[#f3f3f3] text-black opacity-60 hover:opacity-80"
+                                    : "border-[#e8e8e8] bg-[#f3f3f3] text-black hover:bg-[#e8e8e8]"
+                              }
+                            `}
+                        >
+                          <div className="flex flex-col gap-1">
+                            {Object.entries(attributes).map(([key, value]) => (
+                              <div
+                                key={key}
+                                className="flex items-center justify-between gap-2"
+                              >
+                                <span className="text-[9px] uppercase tracking-wider opacity-70">
+                                  {key}
+                                </span>
+
+                                <span className="text-[11px] font-semibold">
+                                  {value}
+                                </span>
+                              </div>
+                            ))}
+
+                            <div className="mt-2 pt-2 border-t border-current/20 text-[9px] uppercase tracking-wider">
+                              {variantOutOfStock
+                                ? "Out of Stock"
+                                : `${variantStock} Available`}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* ==========================================
+                  SIZE GUIDE + QUANTITY
+              ========================================== */}
+
+              <div className="flex flex-col gap-2 pb-4 border-b border-[#e8e8e8] pt-4">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] uppercase tracking-wider text-black font-semibold">
-                    Select Tailored Size
+                    Quantity
                   </span>
 
                   <button
@@ -514,41 +874,19 @@ const ProductDetails = () => {
                   </button>
                 </div>
 
-                {/* SIZE BUTTONS */}
-
-                <div className="grid grid-cols-4 gap-2">
-                  {["S", "M", "L", "XL"].map((size) => (
-                    <button
-                      key={size}
-                      type="button"
-                      onClick={() => setSelectedSize(size)}
-                      className={`
-                        py-3 text-center text-[11px] uppercase
-                        tracking-wider transition-colors
-                        ${
-                          selectedSize === size
-                            ? "bg-black text-white font-semibold"
-                            : "bg-[#f3f3f3] text-black hover:bg-[#e8e8e8]"
-                        }
-                      `}
-                    >
-                      {size}
-                    </button>
-                  ))}
-                </div>
-
-                {/* QUANTITY */}
-
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-[10px] uppercase tracking-wider text-black font-semibold">
-                    Quantity
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] uppercase tracking-wider text-[#777]">
+                    Selected Quantity
                   </span>
 
                   <div className="flex items-center bg-[#f3f3f3] text-black">
                     <button
                       type="button"
+                      disabled={
+                        quantity <= 1 || (isVariantSelected && isOutOfStock)
+                      }
                       onClick={() => updateQuantity(-1)}
-                      className="w-10 h-10 flex items-center justify-center hover:bg-[#e8e8e8]"
+                      className="w-10 h-10 flex items-center justify-center hover:bg-[#e8e8e8] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Minus size={15} />
                     </button>
@@ -559,8 +897,12 @@ const ProductDetails = () => {
 
                     <button
                       type="button"
+                      disabled={
+                        isVariantSelected &&
+                        (isOutOfStock || quantity >= Math.min(stock || 0, 5))
+                      }
                       onClick={() => updateQuantity(1)}
-                      className="w-10 h-10 flex items-center justify-center hover:bg-[#e8e8e8]"
+                      className="w-10 h-10 flex items-center justify-center hover:bg-[#e8e8e8] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Plus size={15} />
                     </button>
@@ -568,141 +910,75 @@ const ProductDetails = () => {
                 </div>
               </div>
 
-              {/* CTA */}
+              {/* ==========================================
+                  CTA
+              ========================================== */}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-4">
+                {/* ADD TO BAG */}
+
                 <button
                   type="button"
+                  disabled={!canPurchase}
                   onClick={addToBagAction}
-                  className="w-full h-12 bg-transparent text-black border border-black hover:bg-black hover:text-white font-medium text-[11px] uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-2"
+                  className="w-full h-12 bg-transparent text-black border border-black hover:bg-black hover:text-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-black font-medium text-[11px] uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-2"
                 >
                   <ShoppingBag size={16} strokeWidth={1.8} />
 
-                  <span>{addedToBag ? "ADDED TO BAG" : "ADD TO BAG"}</span>
+                  <span>
+                    {isOutOfStock
+                      ? "OUT OF STOCK"
+                      : addedToBag
+                        ? "ADDED TO BAG"
+                        : "ADD TO BAG"}
+                  </span>
                 </button>
+
+                {/* BUY NOW */}
 
                 <button
                   type="button"
+                  disabled={!canPurchase}
                   onClick={buyNowAction}
-                  className="w-full h-12 bg-black text-white hover:bg-neutral-800 font-medium text-[11px] uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-2 shadow-sm"
+                  className="w-full h-12 bg-black text-white hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-[11px] uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-2 shadow-sm"
                 >
-                  <span>BUY NOW</span>
+                  <span>{isOutOfStock ? "OUT OF STOCK" : "BUY NOW"}</span>
 
                   <ArrowRight size={16} />
                 </button>
               </div>
 
-              {/* TRUST */}
+              {/* ==========================================
+                  TRUST
+              ========================================== */}
 
               <div className="grid grid-cols-3 gap-2 py-2 mt-2 text-center bg-white/60 text-[#444748] text-[10px] uppercase tracking-wider">
                 <div className="flex items-center justify-center gap-1.5 py-1">
                   <Truck size={14} strokeWidth={1.8} />
+
                   <span>Express Delivery</span>
                 </div>
 
                 <div className="flex items-center justify-center gap-1.5 py-1 border-x border-[#e8e8e8]">
                   <RotateCcw size={14} strokeWidth={1.8} />
+
                   <span>14-Day Returns</span>
                 </div>
 
                 <div className="flex items-center justify-center gap-1.5 py-1">
                   <Lock size={14} strokeWidth={1.8} />
+
                   <span>Encrypted Checkout</span>
                 </div>
               </div>
-
-              {/* ACCORDIONS */}
-
-              {/* <div className="flex flex-col mt-2 border-t border-[#e8e8e8] select-none">
-                <Accordion
-                  id="acc-1"
-                  title="Composition & Fabric Architecture"
-                  openAccordion={openAccordion}
-                  toggleAccordion={toggleAccordion}
-                >
-                  <p>
-                    • Shell: 85% Fine Virgin Wool, 15% Mongolian Cashmere
-                    (Weight: 420 GSM).
-                  </p>
-                  <p>
-                    • Lining: 100% Breathable Silk Cupro in jet-black monogram
-                    jacquard.
-                  </p>
-                  <p>
-                    • Hardware: Natural carved buffalo horn buttons with
-                    hand-anchored stay knots.
-                  </p>
-                  <p>
-                    • Canvas: Half-canvassed construction offering natural drape
-                    and organic mold to body shape over time.
-                  </p>
-                </Accordion>
-
-                <Accordion
-                  id="acc-2"
-                  title="Fit & Silhouette Matrix"
-                  openAccordion={openAccordion}
-                  toggleAccordion={toggleAccordion}
-                >
-                  <p>
-                    • Architectural relaxed fit with dropped seams and unpadded
-                    soft shoulder contours.
-                  </p>
-                  <p>
-                    • Model is 6'1" (185 cm) wearing size M (40R) with chest 38
-                    inches.
-                  </p>
-                  <p>
-                    • Engineered to be layered comfortably over heavy knitwear
-                    or tailored suit blazers.
-                  </p>
-                </Accordion>
-
-                <Accordion
-                  id="acc-3"
-                  title="Care & Longevity Protocol"
-                  openAccordion={openAccordion}
-                  toggleAccordion={toggleAccordion}
-                >
-                  <p>
-                    • Specialist green dry clean only. Do not immerse in water.
-                  </p>
-                  <p>
-                    • Use wide wooden cedar coat hanger provided in packaging to
-                    preserve shoulder geometry.
-                  </p>
-                  <p>
-                    • Steam gently from reverse side; avoid direct iron contact
-                    with cashmere surface pile.
-                  </p>
-                </Accordion>
-
-                <Accordion
-                  id="acc-4"
-                  title="Complimentary Packaging & Dispatch"
-                  openAccordion={openAccordion}
-                  toggleAccordion={toggleAccordion}
-                >
-                  <p>
-                    • Dispatched in reinforced bespoke matte black gift boxes
-                    with cotton canvas garment bag.
-                  </p>
-                  <p>
-                    • 48-hour priority courier delivery via BlueDart Apex across
-                    Tier-1 metros.
-                  </p>
-                  <p>
-                    • Contact concierge@snitch.co.in for tailor adjustments or
-                    personalized monogramming.
-                  </p>
-                </Accordion>
-              </div> */}
             </section>
           </div>
         </div>
       </main>
 
-      {/* SIZE GUIDE MODAL */}
+      {/* ==========================================
+          SIZE GUIDE MODAL
+      ========================================== */}
 
       {showSizeGuide && (
         <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -726,8 +1002,11 @@ const ProductDetails = () => {
                 <thead>
                   <tr className="border-b border-[#e8e8e8] text-[#444748] text-[10px]">
                     <th className="py-2">SIZE</th>
+
                     <th className="py-2">CHEST (IN)</th>
+
                     <th className="py-2">SHOULDER</th>
+
                     <th className="py-2">LENGTH</th>
                   </tr>
                 </thead>
@@ -742,22 +1021,31 @@ const ProductDetails = () => {
 
                   <tr className="bg-[#f3f3f3]/50">
                     <td className="py-2 font-semibold">M</td>
+
                     <td>40 - 42</td>
+
                     <td>18.8 in</td>
+
                     <td>42.5 in</td>
                   </tr>
 
                   <tr>
                     <td className="py-2 font-semibold">L</td>
+
                     <td>42 - 44</td>
+
                     <td>19.4 in</td>
+
                     <td>43.5 in</td>
                   </tr>
 
-                  <tr>
+                  <tr className="bg-[#f3f3f3]/50">
                     <td className="py-2 font-semibold">XL</td>
+
                     <td>44 - 46</td>
+
                     <td>20.0 in</td>
+
                     <td>44.0 in</td>
                   </tr>
                 </tbody>
@@ -780,7 +1068,9 @@ const ProductDetails = () => {
         </div>
       )}
 
-      {/* TOAST */}
+      {/* ==========================================
+          TOAST
+      ========================================== */}
 
       <div
         className={`
@@ -801,7 +1091,9 @@ const ProductDetails = () => {
         <span>{product.title} Added To Atelier Bag</span>
       </div>
 
-      {/* FOOTER */}
+      {/* ==========================================
+          FOOTER
+      ========================================== */}
 
       <footer className="w-full bg-white mt-16 shadow-[0_-1px_6px_rgba(0,0,0,0.02)]">
         <div className="w-full px-4 md:px-12 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
@@ -854,6 +1146,10 @@ const ProductDetails = () => {
   );
 };
 
+// ==========================================
+// ACCORDION COMPONENT
+// ==========================================
+
 const Accordion = ({ id, title, openAccordion, toggleAccordion, children }) => {
   const isOpen = openAccordion === id;
 
@@ -869,9 +1165,10 @@ const Accordion = ({ id, title, openAccordion, toggleAccordion, children }) => {
         <ChevronDown
           size={16}
           strokeWidth={1.8}
-          className={`transition-transform duration-200 ${
-            isOpen ? "rotate-180" : ""
-          }`}
+          className={`
+            transition-transform duration-200
+            ${isOpen ? "rotate-180" : ""}
+          `}
         />
       </button>
 

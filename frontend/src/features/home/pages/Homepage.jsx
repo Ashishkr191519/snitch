@@ -389,7 +389,7 @@ const Homepage = () => {
 
               <div className="lg:col-span-7 relative rounded-xl overflow-hidden aspect-[4/3] sm:aspect-[16/10]">
                 <img
-                  src="https://lh3.googleusercontent.com/aida/AEtjO1URb7-3B9S1Js2k0Hzm4N8QQJFmHPL3xdZAmD7wut1jRw2WT-WN-006SYSRmk_oqstlFbm2GIN50TDMlSTF5DCJ3Y2IaejPQ2L4c1D0N9-dX-foHcyXkMDpIdqtD-01Fd12jm_uzYQyNmBLwWj_Sw7IwDgYtj8W-mnZJvtMi9fVZcUu2leVQHzBMTqvufgvuP2b9ytpkrLvK1WW8r0TOpol-oStATVljQxnLgJbO-zGFKBNZQxcbVONAm0"
+                  src="/screen 3.png"
                   alt="SNITCH collection"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                 />

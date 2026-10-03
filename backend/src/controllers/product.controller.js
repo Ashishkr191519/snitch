@@ -61,6 +61,116 @@ export const getAllProduct = async (req, res) => {
     products,
   });
 };
+export const sellerSpecificProductDetails = async (req, res) => {
+  try {
+    const { productId } = req.params;
+    const specificSellerProduct = await productModel.findById(productId);
+    if (!specificSellerProduct) {
+      return res.status(404).json({
+        message: "No Product Available",
+        success: false,
+      });
+    }
+    return res.status(200).json({
+      message: "Specific product detail fetched successfully",
+      success: true,
+      specificSellerProduct,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to fetch product details",
+      success: false,
+      error: error.message,
+    });
+  }
+};
+export const addProductVariant = async (req, res) => {
+  try {
+    const { productId } = req.params;
+
+    const product = await productModel.findOne({
+      _id: productId,
+      seller: req.user._id,
+    });
+
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found",
+        success: false,
+      });
+    }
+
+    const files = req.files || [];
+
+    // Maximum 7 images for one variant
+    if (files.length > 7) {
+      return res.status(400).json({
+        message: "Maximum 7 images are allowed for a variant",
+        success: false,
+      });
+    }
+
+    // Upload images
+    const uploadedImages = await Promise.all(
+      files.map(async (file) => {
+        const result = await uploadFile({
+          buffer: file.buffer,
+          fileName: file.originalname,
+        });
+
+        return {
+          url: result.url,
+        };
+      }),
+    );
+
+    const priceAmount = req.body.priceAmount;
+    const currency = req.body.currency || "INR";
+    const stock = req.body.stock;
+
+    let attributes = {};
+
+    try {
+      attributes = JSON.parse(req.body.attributes || "{}");
+    } catch (error) {
+      return res.status(400).json({
+        message: "Invalid attributes format",
+        success: false,
+      });
+    }
+
+    // Add variant
+    product.variants.push({
+      images: uploadedImages,
+
+      price: {
+        amount: priceAmount,
+        currency,
+      },
+
+      stock,
+
+      attributes,
+    });
+
+    await product.save();
+
+    return res.status(200).json({
+      message: "Product variant added successfully",
+      success: true,
+      product,
+    });
+  } catch (error) {
+    console.error("Add Product Variant Error:", error);
+
+    return res.status(500).json({
+      message: "Failed to add product variant",
+      success: false,
+      error: error.message,
+    });
+  }
+};
+
 export const getSpecificProductDetails = async (req, res) => {
   try {
     const { productId } = req.params;

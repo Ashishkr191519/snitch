@@ -613,7 +613,7 @@ const ProductDetails = () => {
 
               {/* ACCORDIONS */}
 
-              <div className="flex flex-col mt-2 border-t border-[#e8e8e8] select-none">
+              {/* <div className="flex flex-col mt-2 border-t border-[#e8e8e8] select-none">
                 <Accordion
                   id="acc-1"
                   title="Composition & Fabric Architecture"
@@ -696,7 +696,7 @@ const ProductDetails = () => {
                     personalized monogramming.
                   </p>
                 </Accordion>
-              </div>
+              </div> */}
             </section>
           </div>
         </div>

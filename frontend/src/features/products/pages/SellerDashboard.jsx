@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useProduct } from "../hooks/useProduct.js";
 import { useNavigate } from "react-router";
+import SellerProductCard from "../components/SellerProductCard.jsx";
 
 const SellerDashboard = () => {
   const { handleGetSellerProduct } = useProduct();
@@ -256,7 +257,8 @@ const SellerDashboard = () => {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredProducts.map((product) => (
-                  <ProductCard
+                  <SellerProductCard
+                    onClick={() => navigate(`/seller/dashboard/${product._id}`)}
                     key={product._id}
                     product={product}
                     openMenu={openMenu}
@@ -401,7 +403,7 @@ const ProductCard = ({ product, openMenu, setOpenMenu, formatDate }) => {
   return (
     <div className="group flex flex-col bg-[#f3f4f5] rounded-lg overflow-hidden transition-all duration-300 hover:shadow-md">
       {/* IMAGE */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#edeeef]">
+      <div className="relative aspect-3/4 w-full overflow-hidden bg-[#edeeef] ">
         {image ? (
           <img
             src={image}

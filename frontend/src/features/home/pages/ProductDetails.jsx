@@ -637,7 +637,7 @@ const ProductDetails = () => {
 
               {/* RATING */}
 
-              <div className="flex items-center gap-3 pt-1 pb-2 border-b border-[#e8e8e8]">
+              {/* <div className="flex items-center gap-3 pt-1 pb-2 border-b border-[#e8e8e8]">
                 <div className="flex items-center gap-1">
                   <div className="flex text-black">
                     {[1, 2, 3, 4, 5].map((star) => (
@@ -656,7 +656,7 @@ const ProductDetails = () => {
                 >
                   128 VERIFIED ATELIER REVIEWS
                 </a>
-              </div>
+              </div> */}
 
               {/* PRICE */}
 
@@ -666,13 +666,13 @@ const ProductDetails = () => {
                   {formatPrice(price)}
                 </span>
 
-                <span className="text-sm text-[#444748] line-through">
+                {/* <span className="text-sm text-[#444748] line-through">
                   ₹18,990
                 </span>
 
                 <span className="text-[10px] bg-[#e8e8e8] px-2 py-0.5 text-black font-semibold tracking-wider">
                   21% OFF
-                </span>
+                </span> */}
 
                 <span className="text-[10px] text-[#444748] ml-auto">
                   Inclusive of all luxury import duties & taxes

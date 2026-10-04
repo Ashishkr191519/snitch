@@ -3,11 +3,20 @@ import productModel from "../models/product.model.js";
 export const stockOfVariant = async (productId, variantId) => {
   const product = await productModel.findOne({
     _id: productId,
-    "variant._id": variantId,
+    "variants._id": variantId,
   });
 
-  const stock = product.variants.find(
+  if (!product) {
+    throw new Error("Product or variant not found");
+  }
+
+  const variant = product.variants.find(
     (variant) => variant._id.toString() === variantId.toString(),
-  ).stock;
-  return stock;
+  );
+
+  if (!variant) {
+    throw new Error("Variant not found");
+  }
+
+  return variant.stock;
 };

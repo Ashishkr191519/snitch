@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,12 +19,13 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
-
+import { useCart } from "../../cart/hook/useCart";
 import { getSpecificProduct } from "../api/productFetchAPI";
 
 const ProductDetails = () => {
+  const navigate = useNavigate();
   const { productId } = useParams();
-
+  const { handleAddToCart } = useCart();
   const [product, setProduct] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -55,9 +56,7 @@ const ProductDetails = () => {
 
         const fetchedProduct = data.specificProduct;
 
-        console.log("Product:", fetchedProduct);
-        console.log("Variants:", fetchedProduct?.variants);
-
+       
         setProduct(fetchedProduct);
 
         // Product open hote hi base product selected rahega
@@ -255,36 +254,38 @@ const ProductDetails = () => {
   // ADD TO BAG
   // ==========================================
 
-  const addToBagAction = () => {
-    // Sirf out-of-stock variant ko block karo
-    if (!canPurchase) {
+  const addToBagAction = async () => {
+    if (!canPurchase) return;
+
+    if (!product?._id) {
+      console.log("Product not loaded");
       return;
     }
 
-    const cartItem = {
-      productId: product._id,
+    if (!selectedVariant?._id) {
+      console.log("Please select a variant");
+      return;
+    }
 
-      // Base product ke liye null
-      variantId: selectedVariant?._id || null,
+    try {
+      const response = await handleAddToCart({
+        productId: product._id,
+        variantId: selectedVariant._id,
+        quantity,
+      });
 
-      quantity,
+      console.log("Added to cart:", response);
 
-      price,
+      setAddedToBag(true);
+      setShowToast(true);
 
-      currency,
-
-      attributes: selectedVariant ? getVariantAttributes(selectedVariant) : {},
-    };
-
-    console.log("Adding to bag:", cartItem);
-
-    setAddedToBag(true);
-    setShowToast(true);
-
-    setTimeout(() => {
-      setShowToast(false);
-      setAddedToBag(false);
-    }, 3200);
+      setTimeout(() => {
+        setShowToast(false);
+        setAddedToBag(false);
+      }, 3200);
+    } catch (error) {
+      console.error("Add to cart failed:", error);
+    }
   };
 
   // ==========================================
@@ -410,6 +411,7 @@ const ProductDetails = () => {
             </button>
 
             <button
+              onClick={() => navigate("/home/cart")}
               type="button"
               aria-label="Cart"
               className="w-9 h-9 flex items-center justify-center relative"
@@ -532,13 +534,13 @@ const ProductDetails = () => {
                 {/* BADGES */}
 
                 <div className="absolute top-4 left-4 flex flex-col gap-1 pointer-events-none">
-                  <span className="bg-black text-white text-[10px] uppercase tracking-widest px-2.5 py-1">
+                  {/* <span className="bg-black text-white text-[10px] uppercase tracking-widest px-2.5 py-1">
                     RUNWAY ARCHIVE
                   </span>
 
                   <span className="bg-white/95 text-black text-[10px] uppercase tracking-wider px-2 py-0.5 backdrop-blur-sm">
                     420 GSM VIRGIN WOOL
-                  </span>
+                  </span> */}
                 </div>
 
                 {/* EXPAND */}

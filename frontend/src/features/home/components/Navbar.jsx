@@ -156,6 +156,7 @@ const Navbar = ({ wishlist = [] }) => {
 
             {/* Shopping Bag */}
             <button
+              onClick={() => navigate("/home/cart")}
               type="button"
               aria-label="Shopping bag"
               className="p-2 relative text-[#222222] hover:text-emerald-700 transition-colors duration-300 no-underline"

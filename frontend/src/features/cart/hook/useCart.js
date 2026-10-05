@@ -1,7 +1,7 @@
 import { useDispatch } from "react-redux";
-import { addItem as addItemApi } from "../service/cart.api";
+import { addItem as addItemApi, decrementQuantity, incrementQuantity, removeItem } from "../service/cart.api";
 import { getCart } from "../service/cart.api";
-import { setCart } from "../state/cart.slice";
+import { decrementCartItem, incrementCartItem, removeCartItem, setCart } from "../state/cart.slice";
 
 export const useCart = () => {
   const dispatch = useDispatch();
@@ -24,9 +24,29 @@ export const useCart = () => {
 
     return res;
   };
+  const handleIncrementCartItem = async({productId,variantId}) => {
+    const data = await incrementQuantity({productId,variantId})
+    dispatch(incrementCartItem({productId,variantId}))
+  }
+    const handleDecrementCartItem = async({productId,variantId}) => {
+    const data = await decrementQuantity({productId,variantId})
+    dispatch(decrementCartItem({productId,variantId}))
+  }
+  const handleRemoveCartItem = async ({ productId, variantId }) => {
+  try {
+    await removeItem({ productId, variantId });
+    dispatch(removeCartItem({ productId, variantId }));
+  } catch (error) {
+    console.log(error.response?.data || error.message);
+  }
+};
+
 
   return {
     handleAddToCart,
     handleGetCart,
+    handleIncrementCartItem,
+    handleDecrementCartItem,
+    handleRemoveCartItem
   };
 };

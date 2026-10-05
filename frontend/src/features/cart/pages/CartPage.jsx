@@ -17,7 +17,8 @@ import {
 import { useCart } from "../hook/useCart";
 
 const Cart = () => {
-  const { handleGetCart } = useCart();
+  const { handleGetCart, handleDecrementCartItem, handleIncrementCartItem,handleRemoveCartItem } =
+    useCart();
 
   const cartItems = useSelector((state) => state.cart.items);
   const [expandedItems, setExpandedItems] = useState({});
@@ -197,10 +198,15 @@ const Cart = () => {
                             <button
                               type="button"
                               aria-label="Remove item"
+                              onClick={() =>
+                                handleRemoveCartItem({
+                                  productId: product._id,
+                                  variantId: item.variants,
+                                })
+                              }
                               className="flex items-center gap-1 text-gray-500 transition hover:text-red-600"
                             >
                               <Trash2 size={19} />
-
                               <span className="hidden text-[10px] uppercase tracking-wider sm:inline">
                                 Remove
                               </span>
@@ -267,6 +273,12 @@ const Cart = () => {
                           {/* Quantity */}
                           <div className="flex items-center rounded-lg bg-gray-100 p-1">
                             <button
+                              onClick={() =>
+                                handleDecrementCartItem({
+                                  productId: product._id,
+                                  variantId: item.variants,
+                                })
+                              }
                               type="button"
                               className="flex h-8 w-8 items-center justify-center rounded transition hover:bg-white"
                             >
@@ -278,6 +290,12 @@ const Cart = () => {
                             </span>
 
                             <button
+                              onClick={() =>
+                                handleIncrementCartItem({
+                                  productId: product._id,
+                                  variantId: item.variants,
+                                })
+                              }
                               type="button"
                               className="flex h-8 w-8 items-center justify-center rounded transition hover:bg-white"
                             >

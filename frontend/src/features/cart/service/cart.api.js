@@ -15,5 +15,24 @@ export const addItem = async ({ productId, variantId, quantity = 1 }) => {
 
 export const getCart = async () => {
   const response = await cartInstance.get("/");
-  return response.data
-}
+  return response.data;
+};
+export const incrementQuantity = async ({ productId, variantId }) => {
+  const response = await cartInstance.patch(
+    `/quantity/increment/${productId}/${variantId}`,
+  );
+  return response.data;
+};
+
+export const decrementQuantity = async ({ productId, variantId }) => {
+  const response = await cartInstance.patch(
+    `/quantity/decrement/${productId}/${variantId}`,
+  );
+  return response.data;
+};
+export const removeItem = async ({ productId, variantId }) => {
+  const response = await cartInstance.delete(
+    `/remove/${productId}/${variantId}`,
+  );
+  return response.data;
+};

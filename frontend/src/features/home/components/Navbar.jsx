@@ -1,10 +1,13 @@
 import React from "react";
 import { Search, Heart, ShoppingBag, User } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
+import { useSelector } from "react-redux";
+  
 
 const Navbar = ({ wishlist = [] }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const cart = useSelector((state) => state.cart.items);
 
   const navItems = [
     {
@@ -164,7 +167,7 @@ const Navbar = ({ wishlist = [] }) => {
               <ShoppingBag size={19} strokeWidth={1.8} />
 
               <span className="absolute top-0 right-0 w-4 h-4 bg-black text-white text-[9px] rounded-full flex items-center justify-center">
-                0
+                {cart.length}
               </span>
             </button>
 

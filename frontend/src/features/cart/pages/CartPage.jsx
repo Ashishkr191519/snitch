@@ -26,11 +26,13 @@ const Cart = () => {
     handleGetCart();
   }, []);
 
+  // Total quantity of all cart items
   const totalQuantity = cartItems.reduce(
     (total, item) => total + item.quantity,
     0,
   );
 
+  // Total cart subtotal
   const subtotal = cartItems.reduce(
     (total, item) => total + item.price.amount * item.quantity,
     0,
@@ -110,8 +112,8 @@ const Cart = () => {
           </p>
         </div>
 
+        {/* Empty Cart */}
         {cartItems.length === 0 ? (
-          /* Empty Cart */
           <div className="rounded-lg bg-white px-6 py-20 text-center shadow-sm">
             <ShoppingBag
               size={48}
@@ -139,11 +141,33 @@ const Cart = () => {
             <section className="space-y-6 lg:col-span-7 xl:col-span-8">
               {cartItems.map((item) => {
                 const product = item.product;
+
                 const isExpanded = expandedItems[item._id];
 
                 const itemTotal = item.price.amount * item.quantity;
 
+                /*
+                 * IMPORTANT
+                 *
+                 * item.variants contains the selected variant ID.
+                 *
+                 * product.variants contains all variants of that product.
+                 *
+                 * So we find the exact variant which was added to cart.
+                 */
+                const variant = product?.variants?.find(
+                  (v) => v._id?.toString() === item.variants?.toString(),
+                );
+
+                /*
+                 * First priority:
+                 *     Selected variant image
+                 *
+                 * Fallback:
+                 *     Product main image
+                 */
                 const image =
+                  variant?.images?.[0]?.url ||
                   product?.images?.[0]?.url ||
                   "https://via.placeholder.com/500x600?text=SNITCH";
 
@@ -157,7 +181,7 @@ const Cart = () => {
                       <div className="h-64 w-full shrink-0 overflow-hidden rounded-lg bg-gray-100 sm:h-48 sm:w-40">
                         <img
                           src={image}
-                          alt={product?.title}
+                          alt={product?.title || "Product"}
                           className="h-full w-full object-cover"
                         />
                       </div>
@@ -183,6 +207,7 @@ const Cart = () => {
                             </button>
                           </div>
 
+                          {/* Description */}
                           <div className="mt-2">
                             <p
                               className={`text-sm leading-6 text-gray-500 ${
@@ -206,6 +231,26 @@ const Cart = () => {
                             </button>
                           </div>
 
+                          {/* Variant Information
+                          {variant?.attributes &&
+                            Object.entries(
+                              Object.fromEntries(variant.attributes),
+                            ).map(([key, value]) => (
+                              <div
+                                key={key}
+                                className="mt-2 flex items-baseline gap-2"
+                              >
+                                <span className="text-[10px] uppercase tracking-[0.1em] text-gray-500">
+                                  {key}:
+                                </span>
+
+                                <span className="text-sm font-medium capitalize">
+                                  {value}
+                                </span>
+                              </div>
+                            ))} */}
+
+                          {/* Unit Price */}
                           <div className="mt-2 flex items-baseline gap-2">
                             <span className="text-[10px] uppercase tracking-[0.1em] text-gray-500">
                               Unit Price:
@@ -219,6 +264,7 @@ const Cart = () => {
 
                         {/* Quantity + Total */}
                         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                          {/* Quantity */}
                           <div className="flex items-center rounded-lg bg-gray-100 p-1">
                             <button
                               type="button"
@@ -239,6 +285,7 @@ const Cart = () => {
                             </button>
                           </div>
 
+                          {/* Item Total */}
                           <div className="text-right">
                             <span className="block text-[10px] uppercase tracking-[0.14em] text-gray-500">
                               Item Subtotal
@@ -340,6 +387,7 @@ const Cart = () => {
 
                 <div className="h-px bg-gray-200" />
 
+                {/* Final Total */}
                 <div className="flex items-end justify-between">
                   <div>
                     <span className="block font-serif text-xl uppercase tracking-wide">
@@ -356,6 +404,7 @@ const Cart = () => {
                   </span>
                 </div>
 
+                {/* Checkout */}
                 <button
                   type="button"
                   className="group flex w-full items-center justify-center gap-3 rounded-lg bg-black px-6 py-4 text-xs font-medium uppercase tracking-[0.16em] text-white transition hover:bg-gray-700 active:scale-[0.99]"

@@ -25,23 +25,46 @@ import { getSpecificProduct } from "../api/productFetchAPI";
 const ProductDetails = () => {
   const navigate = useNavigate();
   const { productId } = useParams();
+
   const { handleAddToCart } = useCart();
+
   const [product, setProduct] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // null = normal/base product
-  // object = selected variant
+  // ==========================================
+  // VARIANT
+  // ==========================================
+
   const [selectedVariant, setSelectedVariant] = useState(null);
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [quantity, setQuantity] = useState(1);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  // ==========================================
+  // IMAGE
+  // ==========================================
 
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  // ==========================================
+  // QUANTITY
+  // ==========================================
+
+  const [quantity, setQuantity] = useState(1);
+
+  // ==========================================
+  // UI STATES
+  // ==========================================
+
+  const [isWishlisted, setIsWishlisted] = useState(false);
   const [openAccordion, setOpenAccordion] = useState(null);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [addedToBag, setAddedToBag] = useState(false);
   const [zoomed, setZoomed] = useState(false);
+
+  // ==========================================
+  // DESCRIPTION
+  // ==========================================
+
+  const [showFullDescription, setShowFullDescription] = useState(false);
 
   // ==========================================
   // FETCH PRODUCT
@@ -56,16 +79,17 @@ const ProductDetails = () => {
 
         const fetchedProduct = data.specificProduct;
 
-       
         setProduct(fetchedProduct);
 
-        // Product open hote hi base product selected rahega
+        // IMPORTANT:
+        // Product open hone par koi variant selected nahi hoga
         setSelectedVariant(null);
 
         setCurrentIndex(0);
         setQuantity(1);
         setZoomed(false);
         setAddedToBag(false);
+        setShowFullDescription(false);
       } catch (error) {
         console.error("Failed to fetch product:", error);
       } finally {
@@ -79,7 +103,7 @@ const ProductDetails = () => {
   }, [productId]);
 
   // ==========================================
-  // CHECK VARIANT
+  // VARIANT SELECTED
   // ==========================================
 
   const isVariantSelected = Boolean(selectedVariant);
@@ -128,15 +152,13 @@ const ProductDetails = () => {
   // STOCK
   // ==========================================
 
-  // Base product ke liye stock restriction nahi hai.
-  // Variant select hone par variant stock use hoga.
-  const stock = isVariantSelected ? Number(selectedVariant?.stock ?? 0) : null;
+  const stock = isVariantSelected ? Number(selectedVariant?.stock ?? 0) : 0;
 
   const isOutOfStock = isVariantSelected && stock <= 0;
 
   // IMPORTANT:
-  // Base product bhi purchase kiya ja sakta hai.
-  const canPurchase = !isVariantSelected || !isOutOfStock;
+  // Variant select kiye bina purchase allowed nahi hai
+  const canPurchase = isVariantSelected && !isOutOfStock;
 
   // ==========================================
   // VARIANT ATTRIBUTES
@@ -165,19 +187,7 @@ const ProductDetails = () => {
     setZoomed(false);
     setQuantity(1);
     setAddedToBag(false);
-  };
-
-  // ==========================================
-  // SELECT NORMAL PRODUCT
-  // ==========================================
-
-  const handleNormalProductSelect = () => {
-    setSelectedVariant(null);
-
-    setCurrentIndex(0);
-    setZoomed(false);
-    setQuantity(1);
-    setAddedToBag(false);
+    setShowFullDescription(false);
   };
 
   // ==========================================
@@ -210,8 +220,7 @@ const ProductDetails = () => {
   // ==========================================
 
   const updateQuantity = (delta) => {
-    // Variant out of stock
-    if (isVariantSelected && isOutOfStock) {
+    if (!isVariantSelected || isOutOfStock) {
       return;
     }
 
@@ -222,14 +231,10 @@ const ProductDetails = () => {
         return 1;
       }
 
-      // Variant selected hai
-      if (isVariantSelected) {
-        if (stock > 0 && newQuantity > stock) {
-          return Math.min(5, stock);
-        }
+      if (newQuantity > stock) {
+        return Math.min(5, stock);
       }
 
-      // Maximum quantity 5
       return Math.min(5, newQuantity);
     });
   };
@@ -255,7 +260,14 @@ const ProductDetails = () => {
   // ==========================================
 
   const addToBagAction = async () => {
-    if (!canPurchase) return;
+    // Variant compulsory
+    if (!selectedVariant) {
+      return;
+    }
+
+    if (!canPurchase) {
+      return;
+    }
 
     if (!product?._id) {
       console.log("Product not loaded");
@@ -293,6 +305,11 @@ const ProductDetails = () => {
   // ==========================================
 
   const buyNowAction = () => {
+    // Variant compulsory
+    if (!selectedVariant) {
+      return;
+    }
+
     if (!canPurchase) {
       return;
     }
@@ -300,7 +317,7 @@ const ProductDetails = () => {
     const checkoutItem = {
       productId: product._id,
 
-      variantId: selectedVariant?._id || null,
+      variantId: selectedVariant._id,
 
       quantity,
 
@@ -308,13 +325,12 @@ const ProductDetails = () => {
 
       currency,
 
-      attributes: selectedVariant ? getVariantAttributes(selectedVariant) : {},
+      attributes: getVariantAttributes(selectedVariant),
     };
 
     console.log("Buy Now:", checkoutItem);
 
-    // Abhi checkout implementation nahi hai.
-    // Future mein yahan navigate kar sakte ho.
+    // Abhi checkout implementation nahi hai
     window.location.hash = "#checkout-drawer";
   };
 
@@ -531,18 +547,6 @@ const ProductDetails = () => {
                   />
                 )}
 
-                {/* BADGES */}
-
-                <div className="absolute top-4 left-4 flex flex-col gap-1 pointer-events-none">
-                  {/* <span className="bg-black text-white text-[10px] uppercase tracking-widest px-2.5 py-1">
-                    RUNWAY ARCHIVE
-                  </span>
-
-                  <span className="bg-white/95 text-black text-[10px] uppercase tracking-wider px-2 py-0.5 backdrop-blur-sm">
-                    420 GSM VIRGIN WOOL
-                  </span> */}
-                </div>
-
                 {/* EXPAND */}
 
                 <div className="absolute top-4 right-4">
@@ -563,7 +567,8 @@ const ProductDetails = () => {
                     <span className="inline-block w-1.5 h-1.5 rounded-full bg-black animate-pulse" />
 
                     <span>
-                      FRAME {String(currentIndex + 1).padStart(2, "0")} /{" "}
+                      FRAME {String(currentIndex + 1).padStart(2, "0")}
+                      {" / "}
                       {String(images.length).padStart(2, "0")}
                     </span>
                   </div>
@@ -637,29 +642,6 @@ const ProductDetails = () => {
                 </button>
               </div>
 
-              {/* RATING */}
-
-              {/* <div className="flex items-center gap-3 pt-1 pb-2 border-b border-[#e8e8e8]">
-                <div className="flex items-center gap-1">
-                  <div className="flex text-black">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <span key={star}>★</span>
-                    ))}
-                  </div>
-
-                  <span className="text-[11px] font-bold ml-1">4.9</span>
-                </div>
-
-                <span className="text-[#dadada]">·</span>
-
-                <a
-                  href="#reviews"
-                  className="text-[10px] text-[#444748] hover:text-black underline underline-offset-4 tracking-wider"
-                >
-                  128 VERIFIED ATELIER REVIEWS
-                </a>
-              </div> */}
-
               {/* PRICE */}
 
               <div className="py-2 flex items-baseline gap-2 flex-wrap">
@@ -668,14 +650,6 @@ const ProductDetails = () => {
                   {formatPrice(price)}
                 </span>
 
-                {/* <span className="text-sm text-[#444748] line-through">
-                  ₹18,990
-                </span>
-
-                <span className="text-[10px] bg-[#e8e8e8] px-2 py-0.5 text-black font-semibold tracking-wider">
-                  21% OFF
-                </span> */}
-
                 <span className="text-[10px] text-[#444748] ml-auto">
                   Inclusive of all luxury import duties & taxes
                 </span>
@@ -683,9 +657,26 @@ const ProductDetails = () => {
 
               {/* DESCRIPTION */}
 
-              <p className="text-sm text-[#444748] leading-relaxed mb-2">
-                {product.description}
-              </p>
+              <div className="mb-4">
+                <p
+                  className={`
+                    text-sm text-[#444748] leading-relaxed
+                    ${!showFullDescription ? "line-clamp-3" : ""}
+                  `}
+                >
+                  {product.description}
+                </p>
+
+                {product.description && product.description.length > 180 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowFullDescription((prev) => !prev)}
+                    className="mt-2 text-[10px] uppercase tracking-[0.15em] font-medium text-black underline underline-offset-4 hover:text-[#777] transition-colors"
+                  >
+                    {showFullDescription ? "Show Less" : "Learn More"}
+                  </button>
+                )}
+              </div>
 
               {/* ==========================================
                   SELECTED VARIANT ATTRIBUTES
@@ -741,7 +732,7 @@ const ProductDetails = () => {
 
                 <span className="text-[10px] uppercase tracking-wider font-semibold">
                   {!isVariantSelected
-                    ? "Original Product"
+                    ? "Select a Variant"
                     : isOutOfStock
                       ? "Out of Stock"
                       : `${stock} Available`}
@@ -767,39 +758,7 @@ const ProductDetails = () => {
 
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                     {/* ==========================================
-                        NORMAL PRODUCT
-                    ========================================== */}
-
-                    <button
-                      type="button"
-                      onClick={handleNormalProductSelect}
-                      className={`
-                        p-3 text-left border
-                        transition-all
-                        ${
-                          !selectedVariant
-                            ? "border-black bg-black text-white"
-                            : "border-[#e8e8e8] bg-[#f3f3f3] text-black hover:bg-[#e8e8e8]"
-                        }
-                      `}
-                    >
-                      <div className="flex flex-col gap-1">
-                        <span className="text-[9px] uppercase tracking-wider opacity-70">
-                          Product
-                        </span>
-
-                        <span className="text-[11px] font-semibold">
-                          Default
-                        </span>
-
-                        <div className="mt-2 pt-2 border-t border-current/20 text-[9px] uppercase tracking-wider">
-                          Original Product
-                        </div>
-                      </div>
-                    </button>
-
-                    {/* ==========================================
-                        ALL SELLER VARIANTS
+                        SELLER VARIANTS ONLY
                     ========================================== */}
 
                     {product.variants.map((variant, index) => {
@@ -885,7 +844,7 @@ const ProductDetails = () => {
                     <button
                       type="button"
                       disabled={
-                        quantity <= 1 || (isVariantSelected && isOutOfStock)
+                        !isVariantSelected || quantity <= 1 || isOutOfStock
                       }
                       onClick={() => updateQuantity(-1)}
                       className="w-10 h-10 flex items-center justify-center hover:bg-[#e8e8e8] disabled:opacity-40 disabled:cursor-not-allowed"
@@ -900,8 +859,9 @@ const ProductDetails = () => {
                     <button
                       type="button"
                       disabled={
-                        isVariantSelected &&
-                        (isOutOfStock || quantity >= Math.min(stock || 0, 5))
+                        !isVariantSelected ||
+                        isOutOfStock ||
+                        quantity >= Math.min(stock || 0, 5)
                       }
                       onClick={() => updateQuantity(1)}
                       className="w-10 h-10 flex items-center justify-center hover:bg-[#e8e8e8] disabled:opacity-40 disabled:cursor-not-allowed"
@@ -928,11 +888,13 @@ const ProductDetails = () => {
                   <ShoppingBag size={16} strokeWidth={1.8} />
 
                   <span>
-                    {isOutOfStock
-                      ? "OUT OF STOCK"
-                      : addedToBag
-                        ? "ADDED TO BAG"
-                        : "ADD TO BAG"}
+                    {!isVariantSelected
+                      ? "SELECT VARIANT"
+                      : isOutOfStock
+                        ? "OUT OF STOCK"
+                        : addedToBag
+                          ? "ADDED TO BAG"
+                          : "ADD TO BAG"}
                   </span>
                 </button>
 
@@ -944,7 +906,13 @@ const ProductDetails = () => {
                   onClick={buyNowAction}
                   className="w-full h-12 bg-black text-white hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-[11px] uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-2 shadow-sm"
                 >
-                  <span>{isOutOfStock ? "OUT OF STOCK" : "BUY NOW"}</span>
+                  <span>
+                    {!isVariantSelected
+                      ? "SELECT VARIANT"
+                      : isOutOfStock
+                        ? "OUT OF STOCK"
+                        : "BUY NOW"}
+                  </span>
 
                   <ArrowRight size={16} />
                 </button>
@@ -1016,8 +984,11 @@ const ProductDetails = () => {
                 <tbody className="divide-y divide-[#e8e8e8]/40">
                   <tr>
                     <td className="py-2 font-semibold">S</td>
+
                     <td>38 - 40</td>
+
                     <td>18.2 in</td>
+
                     <td>41.5 in</td>
                   </tr>
 

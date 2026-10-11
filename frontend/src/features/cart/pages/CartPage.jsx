@@ -25,6 +25,8 @@ const Cart = () => {
   } = useCart();
 
   const cartItems = useSelector((state) => state.cart.items);
+  const currency = useSelector((state) => state.cart.currency);
+
   const [expandedItems, setExpandedItems] = useState({});
 
   useEffect(() => {
@@ -33,15 +35,26 @@ const Cart = () => {
 
   // Total quantity of all cart items
   const totalQuantity = cartItems.reduce(
-    (total, item) => total + item.quantity,
+    (total, item) => total + (Number(item.quantity) || 0),
     0,
   );
 
-  // Total cart subtotal
-  const subtotal = cartItems.reduce(
-    (total, item) => total + item.price.amount * item.quantity,
-    0,
-  );
+  // Calculate subtotal using cart item prices
+  const subtotal = cartItems.reduce((total, item) => {
+    const price = Number(item.price?.amount) || 0;
+    const quantity = Number(item.quantity) || 0;
+
+    return total + price * quantity;
+  }, 0);
+
+  // Format price
+  const formatPrice = (amount) =>
+    new Intl.NumberFormat("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount);
+
+  const currencySymbol = currency === "INR" || !currency ? "₹" : `${currency} `;
 
   return (
     <div className="min-h-screen bg-[#f9f9f9] text-[#1a1c1c]">
@@ -147,34 +160,25 @@ const Cart = () => {
               {cartItems.map((item) => {
                 const product = item.product;
 
+                // Aggregation returns the selected variant as an object
+                const variant = product?.variants;
+
                 const isExpanded = expandedItems[item._id];
 
-                const itemTotal = item.price.amount * item.quantity;
+                const unitPrice = Number(item.price?.amount) || 0;
+                const quantity = Number(item.quantity) || 0;
+                const itemTotal = unitPrice * quantity;
 
-                /*
-                 * IMPORTANT
-                 *
-                 * item.variants contains the selected variant ID.
-                 *
-                 * product.variants contains all variants of that product.
-                 *
-                 * So we find the exact variant which was added to cart.
-                 */
-                const variant = product?.variants?.find(
-                  (v) => v._id?.toString() === item.variants?.toString(),
-                );
-
-                /*
-                 * First priority:
-                 *     Selected variant image
-                 *
-                 * Fallback:
-                 *     Product main image
-                 */
+                // Variant image first, product image as fallback
                 const image =
                   variant?.images?.[0]?.url ||
                   product?.images?.[0]?.url ||
-                  "https://via.placeholder.com/500x600?text=SNITCH";
+                  "https://placehold.co/500x600?text=SNITCH";
+
+                // Attributes are a normal object in aggregation output
+                const attributes = variant?.attributes
+                  ? Object.entries(variant.attributes)
+                  : [];
 
                 return (
                   <article
@@ -196,7 +200,7 @@ const Cart = () => {
                         <div>
                           <div className="flex items-start justify-between gap-4">
                             <h2 className="font-serif text-xl leading-snug">
-                              {product?.title}
+                              {product?.title || "Product"}
                             </h2>
 
                             <button
@@ -204,13 +208,14 @@ const Cart = () => {
                               aria-label="Remove item"
                               onClick={() =>
                                 handleRemoveCartItem({
-                                  productId: product._id,
+                                  productId: product?._id,
                                   variantId: item.variants,
                                 })
                               }
                               className="flex items-center gap-1 text-gray-500 transition hover:text-red-600"
                             >
                               <Trash2 size={19} />
+
                               <span className="hidden text-[10px] uppercase tracking-wider sm:inline">
                                 Remove
                               </span>
@@ -241,33 +246,31 @@ const Cart = () => {
                             </button>
                           </div>
 
-                          {/* Variant Information
-                          {variant?.attributes &&
-                            Object.entries(
-                              Object.fromEntries(variant.attributes),
-                            ).map(([key, value]) => (
-                              <div
-                                key={key}
-                                className="mt-2 flex items-baseline gap-2"
-                              >
-                                <span className="text-[10px] uppercase tracking-[0.1em] text-gray-500">
-                                  {key}:
-                                </span>
+                          {/* Variant Information */}
+                          {attributes.map(([key, value]) => (
+                            <div
+                              key={key}
+                              className="mt-2 flex items-baseline gap-2"
+                            >
+                              <span className="text-[10px] uppercase tracking-[0.1em] text-gray-500">
+                                {key}:
+                              </span>
 
-                                <span className="text-sm font-medium capitalize">
-                                  {value}
-                                </span>
-                              </div>
-                            ))} */}
+                              <span className="text-sm font-medium capitalize">
+                                {String(value)}
+                              </span>
+                            </div>
+                          ))}
 
                           {/* Unit Price */}
-                          <div className="mt-2 flex items-baseline gap-2">
+                          <div className="mt-3 flex items-baseline gap-2">
                             <span className="text-[10px] uppercase tracking-[0.1em] text-gray-500">
                               Unit Price:
                             </span>
 
                             <span className="text-sm font-semibold">
-                              ₹{item.price.amount.toLocaleString("en-IN")} each
+                              {currencySymbol}
+                              {formatPrice(unitPrice)} each
                             </span>
                           </div>
                         </div>
@@ -279,28 +282,30 @@ const Cart = () => {
                             <button
                               onClick={() =>
                                 handleDecrementCartItem({
-                                  productId: product._id,
+                                  productId: product?._id,
                                   variantId: item.variants,
                                 })
                               }
                               type="button"
+                              aria-label="Decrease quantity"
                               className="flex h-8 w-8 items-center justify-center rounded transition hover:bg-white"
                             >
                               <Minus size={16} />
                             </button>
 
                             <span className="w-12 text-center text-sm font-semibold">
-                              {item.quantity}
+                              {quantity}
                             </span>
 
                             <button
                               onClick={() =>
                                 handleIncrementCartItem({
-                                  productId: product._id,
+                                  productId: product?._id,
                                   variantId: item.variants,
                                 })
                               }
                               type="button"
+                              aria-label="Increase quantity"
                               className="flex h-8 w-8 items-center justify-center rounded transition hover:bg-white"
                             >
                               <Plus size={16} />
@@ -314,7 +319,8 @@ const Cart = () => {
                             </span>
 
                             <span className="font-serif text-xl font-semibold">
-                              ₹{itemTotal.toLocaleString("en-IN")}
+                              {currencySymbol}
+                              {formatPrice(itemTotal)}
                             </span>
                           </div>
                         </div>
@@ -392,7 +398,8 @@ const Cart = () => {
                     <span className="text-sm text-gray-500">Subtotal</span>
 
                     <span className="text-sm font-medium">
-                      ₹{subtotal.toLocaleString("en-IN")}
+                      {currencySymbol}
+                      {formatPrice(subtotal)}
                     </span>
                   </div>
 
@@ -422,7 +429,8 @@ const Cart = () => {
                   </div>
 
                   <span className="font-serif text-2xl font-bold">
-                    ₹{subtotal.toLocaleString("en-IN")}
+                    {currencySymbol}
+                    {formatPrice(subtotal)}
                   </span>
                 </div>
 

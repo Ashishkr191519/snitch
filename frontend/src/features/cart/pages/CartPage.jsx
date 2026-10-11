@@ -17,8 +17,12 @@ import {
 import { useCart } from "../hook/useCart";
 
 const Cart = () => {
-  const { handleGetCart, handleDecrementCartItem, handleIncrementCartItem,handleRemoveCartItem } =
-    useCart();
+  const {
+    handleGetCart,
+    handleDecrementCartItem,
+    handleIncrementCartItem,
+    handleRemoveCartItem,
+  } = useCart();
 
   const cartItems = useSelector((state) => state.cart.items);
   const [expandedItems, setExpandedItems] = useState({});

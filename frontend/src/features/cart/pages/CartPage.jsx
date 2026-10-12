@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,6 +15,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { useCart } from "../hook/useCart";
+import { useRazorpay } from "react-razorpay";
 
 const Cart = () => {
   const {
@@ -22,16 +23,53 @@ const Cart = () => {
     handleDecrementCartItem,
     handleIncrementCartItem,
     handleRemoveCartItem,
+    handleCreateCartOrder,
+    handleVerifyCartOrder,
   } = useCart();
+  const navigate = useNavigate();
 
   const cartItems = useSelector((state) => state.cart.items);
   const currency = useSelector((state) => state.cart.currency);
+  const user = useSelector((state) => state.auth.user);
+  const { error, isLoading, Razorpay } = useRazorpay();
 
   const [expandedItems, setExpandedItems] = useState({});
 
   useEffect(() => {
     handleGetCart();
   }, []);
+
+  const handleCheckOut = async () => {
+    const order = await handleCreateCartOrder();
+    console.log(order);
+    const options = {
+      key: "rzp_test_TmozXqWeq3uDHI",
+      amount: order.amount, // Amount in paise
+      currency: order.currency,
+      name: "Test Company",
+      description: "Test Transaction",
+      order_id: order.id, // Generate order_id on server
+      handler: async (response) => {
+        const isValid = await handleVerifyCartOrder(response);
+        if (isValid) {
+          navigate(
+            `/home/cart/order-success?order_id=${response.razorpay_order_id}`,
+          );
+        }
+      },
+      prefill: {
+        name: user?.fullname,
+        email: user?.email,
+        contact: user?.contact,
+      },
+      theme: {
+        color: "#F37254",
+      },
+    };
+
+    const razorpayInstance = new Razorpay(options);
+    razorpayInstance.open();
+  };
 
   // Total quantity of all cart items
   const totalQuantity = cartItems.reduce(
@@ -436,6 +474,7 @@ const Cart = () => {
 
                 {/* Checkout */}
                 <button
+                  onClick={handleCheckOut}
                   type="button"
                   className="group flex w-full items-center justify-center gap-3 rounded-lg bg-black px-6 py-4 text-xs font-medium uppercase tracking-[0.16em] text-white transition hover:bg-gray-700 active:scale-[0.99]"
                 >

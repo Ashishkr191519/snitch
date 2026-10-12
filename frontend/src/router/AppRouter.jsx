@@ -15,6 +15,7 @@ import Homepage from "../features/home/pages/Homepage";
 import ProductDetails from "../features/home/pages/ProductDetails";
 import SellerProductDetails from "../features/products/pages/SellerProductDetails";
 import CartPage from "../features/cart/pages/CartPage";
+import OrderSuccess from "../features/cart/pages/OrderSuccess";
 
 const AppRouter = () => {
   const router = createBrowserRouter([
@@ -66,6 +67,10 @@ const AppRouter = () => {
                   path: "/home/cart",
                   element: <CartPage />,
                 },
+                {
+                  path: "/home/cart/order-success",
+                  element: <OrderSuccess/>,
+                }
               ],
             },
           ],

@@ -6,6 +6,8 @@ import {
   incrementQuantity,
   removeItem,
   getCart,
+  createCartOrder,
+  verifyCartOrder,
 } from "../service/cart.api";
 
 import {
@@ -23,10 +25,7 @@ export const useCart = () => {
     try {
       const res = await getCart();
 
-      console.log("Aggregation Cart Response:", res);
-
-      // Aggregation response: cart is an array
-      const cartData = res?.cart?.[0];
+      const cartData = res?.cart; // ab object hai, [0] nahi
 
       if (cartData) {
         dispatch(setCart(cartData));
@@ -43,7 +42,6 @@ export const useCart = () => {
       return res;
     } catch (error) {
       console.error("Get Cart Error:", error.response?.data || error.message);
-
       throw error;
     }
   };
@@ -130,6 +128,23 @@ export const useCart = () => {
       throw error;
     }
   };
+  // create cart orders
+  const handleCreateCartOrder = async () => {
+    const data = await createCartOrder();
+    return data.order;
+  };
+  const handleVerifyCartOrder = async ({
+    razorpay_order_id,
+    razorpay_payment_id,
+    razorpay_signature,
+  }) => {
+    const data = await verifyCartOrder({
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+    });
+    return data.success;
+  };
 
   return {
     handleAddToCart,
@@ -137,5 +152,7 @@ export const useCart = () => {
     handleIncrementCartItem,
     handleDecrementCartItem,
     handleRemoveCartItem,
+    handleCreateCartOrder,
+    handleVerifyCartOrder
   };
 };

@@ -290,7 +290,7 @@ const Cart = () => {
                               key={key}
                               className="mt-2 flex items-baseline gap-2"
                             >
-                              <span className="text-[10px] uppercase tracking-[0.1em] text-gray-500">
+                              <span className="text-[10px] uppercase tracking-widest text-gray-500">
                                 {key}:
                               </span>
 
@@ -302,7 +302,7 @@ const Cart = () => {
 
                           {/* Unit Price */}
                           <div className="mt-3 flex items-baseline gap-2">
-                            <span className="text-[10px] uppercase tracking-[0.1em] text-gray-500">
+                            <span className="text-[10px] uppercase tracking-widest text-gray-500">
                               Unit Price:
                             </span>
 

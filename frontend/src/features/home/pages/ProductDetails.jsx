@@ -518,14 +518,14 @@ const ProductDetails = () => {
             >
               {/* THUMBNAILS */}
 
-              <div className="flex md:flex-col gap-1 md:gap-2 overflow-x-auto md:overflow-y-auto md:max-h-[720px] shrink-0 select-none">
+              <div className="flex md:flex-col gap-1 md:gap-2 overflow-x-auto md:overflow-y-auto md:max-h-180 shrink-0 select-none">
                 {images.map((image, index) => (
                   <button
                     key={image._id || image.url || index}
                     type="button"
                     onClick={() => selectImage(index)}
                     className={`
-                      group relative w-12 h-16 md:w-14 md:h-[72px]
+                      group relative w-12 h-16 md:w-14 md:h-18
                       shrink-0 bg-[#f3f3f3] overflow-hidden
                       transition-all duration-200 p-0.5
                       ${
@@ -550,7 +550,7 @@ const ProductDetails = () => {
 
               {/* MAIN IMAGE */}
 
-              <div className="relative w-full max-w-[430px] aspect-[4/5] bg-white overflow-hidden group select-none shadow-[0_2px_12px_rgba(0,0,0,0.03)] mx-auto">
+              <div className="relative w-full max-w-107.5 aspect-4/5 bg-white overflow-hidden group select-none shadow-[0_2px_12px_rgba(0,0,0,0.03)] mx-auto">
                 {currentImage && (
                   <img
                     src={currentImage}
@@ -973,7 +973,7 @@ const ProductDetails = () => {
       ========================================== */}
 
       {showSizeGuide && (
-        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-60 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white max-w-lg w-full p-8 shadow-2xl relative border border-[#e8e8e8]">
             <div className="flex items-center justify-between pb-4 border-b border-[#e8e8e8]">
               <h3 className="font-serif text-xl uppercase tracking-wider">
@@ -1069,7 +1069,7 @@ const ProductDetails = () => {
 
       <div
         className={`
-          fixed bottom-6 right-6 z-[70]
+          fixed bottom-6 right-6 z-70
           bg-black text-white px-5 py-3
           text-[11px] uppercase tracking-widest
           transition-all duration-300

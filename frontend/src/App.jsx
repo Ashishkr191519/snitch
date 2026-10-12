@@ -28,7 +28,7 @@ const App = () => {
         />
 
         {/* Top / Bottom Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/20 to-black/85" />
+        <div className="absolute inset-0 bg-linear-to-b from-black/60 via-black/20 to-black/85" />
 
         {/* Radial Vignette */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.65)_100%)]" />

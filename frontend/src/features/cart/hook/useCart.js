@@ -46,7 +46,6 @@ export const useCart = () => {
     }
   };
 
-  // Add item
   const handleAddToCart = async ({ productId, variantId, quantity = 1 }) => {
     try {
       const response = await addItemApi({

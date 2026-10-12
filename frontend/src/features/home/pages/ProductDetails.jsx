@@ -190,6 +190,27 @@ const ProductDetails = () => {
     setShowFullDescription(false);
   };
 
+  const handleBuyNow = async () => {
+  try {
+    // 1. Check whether a variant is selected
+    if (!selectedVariant?._id) {
+      console.error("Please select a variant");
+      return;
+    }
+
+    // 2. Add selected product variant to cart
+    await handleAddToCart({
+      productId: product._id,
+      variantId: selectedVariant._id,
+      quantity: 1,
+    });
+
+    // 3. Redirect to cart after successful addition
+    navigate("/home/cart");
+  } catch (error) {
+    console.error("Buy Now Error:", error);
+  }
+};
   // ==========================================
   // IMAGE FUNCTIONS
   // ==========================================
@@ -304,35 +325,35 @@ const ProductDetails = () => {
   // BUY NOW
   // ==========================================
 
-  const buyNowAction = () => {
-    // Variant compulsory
-    if (!selectedVariant) {
-      return;
-    }
+  // const buyNowAction = () => {
+  //   // Variant compulsory
+  //   // if (!selectedVariant) {
+  //   //   return;
+  //   // }
 
-    if (!canPurchase) {
-      return;
-    }
+  //   // if (!canPurchase) {
+  //   //   return;
+  //   // }
 
-    const checkoutItem = {
-      productId: product._id,
+  //   const checkoutItem = {
+  //     productId: product._id,
 
-      variantId: selectedVariant._id,
+  //     variantId: selectedVariant._id,
 
-      quantity,
+  //     quantity,
 
-      price,
+  //     price,
 
-      currency,
+  //     currency,
 
-      attributes: getVariantAttributes(selectedVariant),
-    };
+  //     attributes: getVariantAttributes(selectedVariant),
+  //   };
 
-    console.log("Buy Now:", checkoutItem);
+  //   console.log("Buy Now:", checkoutItem);
 
-    // Abhi checkout implementation nahi hai
-    window.location.hash = "#checkout-drawer";
-  };
+  //   // Abhi checkout implementation nahi hai
+  //   window.location.hash = "#checkout-drawer";
+  // };
 
   // ==========================================
   // LOADING
@@ -901,9 +922,10 @@ const ProductDetails = () => {
                 {/* BUY NOW */}
 
                 <button
+                  
                   type="button"
                   disabled={!canPurchase}
-                  onClick={buyNowAction}
+                  onClick={handleBuyNow}
                   className="w-full h-12 bg-black text-white hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-[11px] uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-2 shadow-sm"
                 >
                   <span>

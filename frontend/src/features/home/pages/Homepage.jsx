@@ -31,6 +31,9 @@ const Homepage = () => {
   const [wishlist, setWishlist] = useState([]);
   const [toast, setToast] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
+  const [searchQuery, setSearchQuery] = useState(
+    () => new URLSearchParams(window.location.search).get("search") || "",
+  );
 
   const navigate = useNavigate();
 
@@ -109,13 +112,20 @@ const Homepage = () => {
 
   /* ================= FILTER PRODUCTS ================= */
 
-  const filteredProducts =
-    activeCategory === "all"
-      ? allProducts
-      : allProducts.filter(
-          (product) =>
-            product.category?.toLowerCase() === activeCategory.toLowerCase(),
-        );
+  const query = searchQuery.trim().toLowerCase();
+
+  const filteredProducts = allProducts.filter((product) => {
+    const matchesCategory =
+      activeCategory === "all" ||
+      product.category?.toLowerCase() === activeCategory.toLowerCase();
+
+    const matchesSearch =
+      !query ||
+      product.title?.toLowerCase().includes(query) ||
+      product.category?.toLowerCase().includes(query);
+
+    return matchesCategory && matchesSearch;
+  });
 
   return (
     <div className="w-full min-h-screen bg-[#f8f9fa] text-[#222222] antialiased font-sans">
@@ -135,7 +145,11 @@ const Homepage = () => {
 
         {/* Main Navbar */}
 
-        <Navbar wishlist={wishlist} />
+        <Navbar
+          wishlist={wishlist}
+          searchQuery={searchQuery}
+          onSearch={setSearchQuery}
+        />
       </header>
 
       {/* ===================================================== */}

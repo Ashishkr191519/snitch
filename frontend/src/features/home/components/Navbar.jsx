@@ -1,13 +1,45 @@
-import React from "react";
-import { Search, Heart, ShoppingBag, User } from "lucide-react";
+import React, { useState } from "react";
+import { Search, Heart, ShoppingBag, User, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { useSelector } from "react-redux";
-  
 
-const Navbar = ({ wishlist = [] }) => {
+const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const cart = useSelector((state) => state.cart.items);
+
+  const [showSearch, setShowSearch] = useState(false);
+  const [localQuery, setLocalQuery] = useState("");
+
+  // Homepage passes onSearch (live filtering). Other pages fall back to local state + navigate.
+  const searchValue = onSearch ? searchQuery : localQuery;
+
+  const handleSearchChange = (value) => {
+    if (onSearch) {
+      onSearch(value);
+    } else {
+      setLocalQuery(value);
+    }
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+
+    if (onSearch) {
+      // Already on homepage -> scroll to the products
+      document
+        .getElementById("catalog")
+        ?.scrollIntoView({ behavior: "smooth" });
+    } else if (searchValue.trim()) {
+      navigate(`/home?search=${encodeURIComponent(searchValue.trim())}`);
+      setShowSearch(false);
+    }
+  };
+
+  const closeSearch = () => {
+    handleSearchChange("");
+    setShowSearch(false);
+  };
 
   const navItems = [
     {
@@ -137,7 +169,12 @@ const Navbar = ({ wishlist = [] }) => {
             <button
               type="button"
               aria-label="Search"
-              className="p-2 text-[#222222] hover:text-emerald-700 transition-colors duration-300 no-underline"
+              onClick={() => (showSearch ? closeSearch() : setShowSearch(true))}
+              className={`p-2 transition-colors duration-300 no-underline ${
+                showSearch
+                  ? "text-emerald-700"
+                  : "text-[#222222] hover:text-emerald-700"
+              }`}
             >
               <Search size={19} strokeWidth={1.8} />
             </button>
@@ -181,6 +218,39 @@ const Navbar = ({ wishlist = [] }) => {
             </button>
           </div>
         </div>
+
+        {/* ==================== SEARCH BAR ==================== */}
+
+        {showSearch && (
+          <form onSubmit={handleSearchSubmit} className="pb-3">
+            <div className="relative">
+              <Search
+                size={16}
+                strokeWidth={1.8}
+                className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#222222]"
+              />
+
+              <input
+                type="text"
+                autoFocus
+                value={searchValue}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                onKeyDown={(e) => e.key === "Escape" && closeSearch()}
+                placeholder="Search styles..."
+                className="w-full bg-[#edeeef] text-[#222222] text-sm py-2.5 pl-9 pr-10 rounded-lg outline-none placeholder:text-[#555555] focus:ring-1 focus:ring-emerald-700"
+              />
+
+              <button
+                type="button"
+                aria-label="Close search"
+                onClick={closeSearch}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#222222] hover:text-emerald-700 transition-colors"
+              >
+                <X size={16} strokeWidth={1.8} />
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );

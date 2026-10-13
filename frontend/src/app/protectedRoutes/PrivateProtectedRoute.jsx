@@ -8,7 +8,10 @@ const PrivateProtectedRoute = () => {
     return <div>Loading...</div>;
   }
   if (!user) {
-    return <Navigate to={"/auth/login"} />;
+    return <Navigate to={"/auth/login"} replace />;
+  }
+  if (user.role !== "buyer") {
+    return <Navigate to={"/seller/dashboard"} replace />;
   }
   return <Outlet />;
 };

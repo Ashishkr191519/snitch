@@ -21,22 +21,29 @@ export const createProductValidator = [
     .isLength({ min: 3, max: 100 })
     .withMessage("Product title must be between 3 and 100 characters"),
 
+  body("category")
+    .trim()
+    .notEmpty()
+    .withMessage("Category is required")
+    .bail()
+    .isIn(["Men", "Women", "Kids"])
+    .withMessage("Category must be Men, Women, or Kids"),
+
   body("description")
     .trim()
     .notEmpty()
     .withMessage("Product description is required")
     .isLength({ min: 10, max: 1000 })
-    .withMessage(
-      "Product description must be between 10 and 1000 characters",
-    ),
+    .withMessage("Product description must be between 10 and 1000 characters"),
 
   body("priceAmount")
     .notEmpty()
     .withMessage("Product price is required")
-    .isFloat({ min: 0 })
+    .bail()
+    .isFloat({ gt: 0 })
     .withMessage("Product price must be a valid positive number"),
 
-  body("priceCurrency")
+  body("priceCurrancy")
     .optional()
     .isIn(["USD", "INR", "EUR"])
     .withMessage("Currency must be USD, INR or EUR"),

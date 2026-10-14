@@ -19,6 +19,11 @@ const productSchema = new mongoose.Schema(
       type: priceSchema,
       required: true,
     },
+    category: {
+      type: String,
+      enum: ["Men", "Women", "Kids"],
+      required: true,
+    },
     images: [
       {
         url: {

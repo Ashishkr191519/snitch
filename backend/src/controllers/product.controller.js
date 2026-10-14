@@ -2,7 +2,7 @@ import productModel from "../models/product.model.js";
 import { uploadFile } from "../services/storage.service.js";
 
 export const createProduct = async (req, res) => {
-  let { title, description, priceAmount, priceCurrancy } = req.body;
+  let { title, description, priceAmount, priceCurrancy,category } = req.body;
   const seller = req.user;
 
   try {
@@ -22,6 +22,7 @@ export const createProduct = async (req, res) => {
     const product = await productModel.create({
       title,
       description,
+      category,
       price: {
         amount: priceAmount,
         currency: priceCurrancy || "INR",

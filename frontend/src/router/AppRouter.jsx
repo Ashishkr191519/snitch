@@ -17,6 +17,9 @@ import SellerProductDetails from "../features/products/pages/SellerProductDetail
 import CartPage from "../features/cart/pages/CartPage";
 import OrderSuccess from "../features/cart/pages/OrderSuccess";
 import WishlistPage from "../features/wishlist/pages/WishListPage";
+import MenProducts from "../features/home/pages/MensProductPage";
+import WomenProducts from "../features/home/pages/WomenProductPage";
+import KidsProductPage from "../features/home/pages/KidsProductPage";
 
 const AppRouter = () => {
   const router = createBrowserRouter([
@@ -70,12 +73,24 @@ const AppRouter = () => {
                 },
                 {
                   path: "/home/cart/order-success",
-                  element: <OrderSuccess/>,
+                  element: <OrderSuccess />,
                 },
                 {
-                  path:"/home/wishlist",
-                  element:<WishlistPage/>
-                }
+                  path: "/home/wishlist",
+                  element: <WishlistPage />,
+                },
+                {
+                  path: "/home/mens",
+                  element: <MenProducts />,
+                },
+                {
+                  path: "/home/womens",
+                  element:<WomenProducts/>
+                },
+                {
+                  path: "/home/kids",
+                  element:<KidsProductPage/>
+                },
               ],
             },
           ],

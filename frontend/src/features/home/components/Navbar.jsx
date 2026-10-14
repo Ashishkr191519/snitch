@@ -47,21 +47,18 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
       path: "/home",
     },
     {
-      label: "New Arrivals",
-      path: "/home?category=new",
-    },
-    {
       label: "Men",
-      path: "/home?category=men",
+      path: "/home/mens",
     },
     {
       label: "Women",
-      path: "/home?category=women",
+      path: "/home/womens",
     },
     {
-      label: "Collections",
-      path: "/home#lookbook",
+      label: "Kids",
+      path: "/home/kids",
     },
+  
   ];
 
   // Check which navbar item is currently active
@@ -123,7 +120,7 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
 
           {/* ==================== DESKTOP NAVIGATION ==================== */}
 
-          <nav className="hidden md:flex items-center gap-7 lg:gap-9">
+          <nav className="hidden md:flex items-center gap-7 lg:gap-9 font-semibold">
             {navItems.map((item) => {
               const active = isActive(item);
 

@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useProduct } from "../hooks/useProduct";
-import { FileImage, Heart, MoveRight, ShieldCheck, Trash, User, Wallet } from "lucide-react";
+import {
+  FileImage,
+  Heart,
+  MoveRight,
+  ShieldCheck,
+  Trash,
+  User,
+  Wallet,
+} from "lucide-react";
 
 const CreateProduct = () => {
   const { handleCreateProduct } = useProduct();
@@ -17,6 +25,7 @@ const CreateProduct = () => {
     defaultValues: {
       title: "",
       description: "",
+      category: "",
       price: {
         amount: "",
         currency: "INR",
@@ -93,6 +102,7 @@ const CreateProduct = () => {
 
     formData.append("title", data.title);
     formData.append("description", data.description);
+    formData.append("category", data.category);
 
     formData.append("priceAmount", data.price.amount);
     formData.append("priceCurrency", data.price.currency);
@@ -166,7 +176,7 @@ const CreateProduct = () => {
 
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-black text-white">
               <span className="material-symbols-outlined text-[18px]">
-                 <User />
+                <User />
               </span>
             </div>
           </div>
@@ -361,6 +371,44 @@ const CreateProduct = () => {
                       {errors.description.message}
                     </p>
                   )}
+                </div>
+
+                {/* CATEGORY */}
+                <div className="mt-6">
+                  <label
+                    htmlFor="category"
+                    className="mb-2 block text-sm font-medium"
+                  >
+                    Product Category
+                    <span className="ml-1 text-red-500">*</span>
+                  </label>
+
+                  <select
+                    id="category"
+                    {...register("category", {
+                      required: "Please select a product category",
+                    })}
+                    className={`h-12 w-full cursor-pointer rounded-lg bg-[#f8f9fa] px-4 text-sm outline-none transition focus:ring-2 focus:ring-black ${
+                      errors.category ? "ring-2 ring-red-500" : ""
+                    }`}
+                  >
+                    <option value="" disabled>
+                      Select a category
+                    </option>
+                    <option value="Men">Men</option>
+                    <option value="Women">Women</option>
+                    <option value="Kids">Kids</option>
+                  </select>
+
+                  {errors.category && (
+                    <p className="mt-2 text-xs text-red-500">
+                      {errors.category.message}
+                    </p>
+                  )}
+
+                  <p className="mt-2 text-xs text-gray-500">
+                    Select the category that best matches your product.
+                  </p>
                 </div>
               </section>
 

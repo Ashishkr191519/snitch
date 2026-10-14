@@ -181,6 +181,7 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
 
             {/* Wishlist */}
             <button
+              onClick={() => navigate("/home/wishlist")}
               type="button"
               aria-label="Wishlist"
               className="p-2 relative text-[#222222] hover:text-emerald-700 transition-colors duration-300 no-underline"

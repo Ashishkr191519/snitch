@@ -22,13 +22,15 @@ import {
 import ProductCard from "../components/ProductCard";
 import { useNavigate } from "react-router";
 import Navbar from "../components/Navbar";
+import { useWishlist } from "../../wishlist/hooks/useWishlist";
 
 const Homepage = () => {
   const { getAllBuyerProducts } = useAllProduct();
+  const { handleAddToWishlist, handleDeleteWishList } = useWishlist();
 
   const allProducts = useSelector((state) => state.allProducts.products);
 
-  const [wishlist, setWishlist] = useState([]);
+  const wishlist = useSelector((state) => state.wishlist.items);
   const [toast, setToast] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState(
@@ -53,18 +55,22 @@ const Homepage = () => {
 
   /* ================= WISHLIST ================= */
 
-  const toggleWishlist = (productId) => {
-    setWishlist((prev) => {
-      if (prev.includes(productId)) {
-        showToast("Removed from wishlist");
+  const toggleWishlist = async (productId) => {
+    if (wishlist.includes(productId)) {
+      const result = await handleDeleteWishList(productId);
 
-        return prev.filter((id) => id !== productId);
+      if (result?.success) {
+        showToast("Removed from your wishlist");
       }
 
-      showToast("Saved to your wishlist");
+      return;
+    }
 
-      return [...prev, productId];
-    });
+    const result = await handleAddToWishlist(productId);
+
+    if (result?.success) {
+      showToast("Saved to your wishlist");
+    }
   };
 
   /* ================= QUICK ADD ================= */

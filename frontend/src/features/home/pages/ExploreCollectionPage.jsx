@@ -36,7 +36,6 @@ const VIBE_CATEGORIES = [
   {
     id: "all",
     name: "All Collections",
-    shortName: "All Drops",
     icon: Sparkles,
     badge: "Master Archive",
     tagline: "Wear Your Statement — The Complete Atelier",
@@ -64,7 +63,6 @@ const VIBE_CATEGORIES = [
   {
     id: "old-money",
     name: "Old Money & Quiet Luxury",
-    shortName: "Quiet Luxury",
     icon: Layers,
     badge: "Refined Atelier",
     tagline: "Understated Elegance & Pure Minimal Silhouettes",
@@ -105,7 +103,6 @@ const VIBE_CATEGORIES = [
   {
     id: "midnight-street",
     name: "Midnight Streetwear Drip",
-    shortName: "Midnight Drip",
     icon: Flame,
     badge: "Nocturnal Drop",
     tagline: "Raw Nocturnal Silhouettes & Boxy Heavyweight Cuts",
@@ -145,7 +142,6 @@ const VIBE_CATEGORIES = [
   {
     id: "weekend-riviera",
     name: "Weekend Riviera & Resort",
-    shortName: "Riviera Resort",
     icon: Sun,
     badge: "Coastal Escape",
     tagline: "Sun-Drenched Escapes & Carefree Breathable Cuts",
@@ -185,7 +181,6 @@ const VIBE_CATEGORIES = [
   {
     id: "minimal-studio",
     name: "Studio Minimalist",
-    shortName: "Minimal Studio",
     icon: Compass,
     badge: "Pure Architecture",
     tagline: "Architectural Precision & Timeless Daily Foundations",
@@ -600,7 +595,7 @@ const ExploreCollectionPage = () => {
                         : "text-white/60 group-hover:text-white"
                     }
                   />
-                  <span>{vibe.shortName}</span>
+                  <span>{vibe.name}</span>
 
                   {isSelected && (
                     <span
@@ -837,19 +832,6 @@ const ExploreCollectionPage = () => {
 
               return (
                 <div key={product._id} className="relative group/card">
-                  {/* Subtle Vibe Match Badge */}
-                  <div className="absolute top-2 left-2 z-20 pointer-events-none">
-                    <span
-                      className="px-2 py-0.5 rounded text-[9px] font-mono uppercase font-bold tracking-wider backdrop-blur-md"
-                      style={{
-                        backgroundColor: `${activeVibe.accentColor}dd`,
-                        color: "#ffffff",
-                      }}
-                    >
-                      {activeVibe.shortName}
-                    </span>
-                  </div>
-
                   {/* Clean Product Card */}
                   <div className="bg-white rounded-lg p-2 text-black transition-transform duration-300 hover:-translate-y-1 shadow-md">
                     <ProductCard

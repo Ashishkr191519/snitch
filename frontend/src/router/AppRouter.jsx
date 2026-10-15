@@ -13,6 +13,8 @@ import PageLoader from "../app/components/PageLoader";
 const App = lazy(() => import("../App"));
 const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
 const RegisterPage = lazy(() => import("../features/auth/pages/RegisterPage"));
+const ForgotPasswordPage = lazy(() => import("../features/auth/pages/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("../features/auth/pages/ResetPasswordPage"));
 const Homepage = lazy(() => import("../features/home/pages/Homepage"));
 const ProductDetails = lazy(() => import("../features/home/pages/ProductDetails"));
 const CartPage = lazy(() => import("../features/cart/pages/CartPage"));
@@ -54,6 +56,14 @@ const AppRouter = () => {
                 {
                   path: "register",
                   element: <RegisterPage />,
+                },
+                {
+                  path: "forgot-password",
+                  element: <ForgotPasswordPage />,
+                },
+                {
+                  path: "reset-password",
+                  element: <ResetPasswordPage />,
                 },
               ],
             },

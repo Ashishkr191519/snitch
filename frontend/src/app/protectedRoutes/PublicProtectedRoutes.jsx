@@ -1,11 +1,21 @@
 import React from "react";
 import { useSelector } from "react-redux";
-import { Navigate, Outlet } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
 
 const PublicProtectedRoutes = () => {
   const { user, isLoading } = useSelector((store) => store.auth);
+  const location = useLocation();
+
   if (isLoading) {
     return <div>Loading...</div>;
+  }
+
+  // Allow reset-password and forgot-password even if user is currently logged in
+  if (
+    location.pathname.includes("reset-password") ||
+    location.pathname.includes("forgot-password")
+  ) {
+    return <Outlet />;
   }
 
   if (user) {

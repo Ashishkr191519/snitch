@@ -10,13 +10,16 @@ const AuthInitializer = () => {
   useEffect(() => {
     // Check if token was passed in redirect URL (from Google OAuth)
     try {
-      const params = new URLSearchParams(window.location.search);
-      const token = params.get("token");
-      if (token) {
-        localStorage.setItem("token", token);
-        // Clean query parameter from URL without page reload
-        const newUrl = window.location.pathname;
-        window.history.replaceState({}, document.title, newUrl);
+      const isResetPassword = window.location.pathname.includes("reset-password");
+      if (!isResetPassword) {
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get("token");
+        if (token) {
+          localStorage.setItem("token", token);
+          // Clean query parameter from URL without page reload
+          const newUrl = window.location.pathname;
+          window.history.replaceState({}, document.title, newUrl);
+        }
       }
     } catch (e) {
       console.error("Token parsing error:", e);

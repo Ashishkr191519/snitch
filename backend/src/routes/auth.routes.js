@@ -6,8 +6,14 @@ import {
   registerUser,
   verifyEmail,
   logoutUser,
+  forgotPassword,
+  resetPassword,
 } from "../controllers/auth.controller.js";
-import { registerValidator } from "../validator/auth.validator.js";
+import {
+  registerValidator,
+  forgotPasswordValidator,
+  resetPasswordValidator,
+} from "../validator/auth.validator.js";
 import passport from "passport";
 import { authenticateUser } from "../middleware/auth.middleware.js";
 
@@ -31,6 +37,8 @@ authRouter.get(
 authRouter.post("/register", registerValidator, registerUser);
 authRouter.get("/verify-email", verifyEmail);
 authRouter.post("/login", loginUser);
+authRouter.post("/forgot-password", forgotPasswordValidator, forgotPassword);
+authRouter.post("/reset-password", resetPasswordValidator, resetPassword);
 authRouter.get("/getMe", authenticateUser, getMe);
 authRouter.post("/logout", logoutUser);
 

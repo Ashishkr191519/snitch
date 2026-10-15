@@ -418,3 +418,128 @@ export const logoutUser = async (req, res) => {
   });
 };
 
+export const forgotPassword = async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    const user = await userModel.findOne({ email });
+
+    if (!user) {
+      return res.status(404).json({
+        message: "No account found with this email address.",
+        success: false,
+      });
+    }
+
+    if (user.googleId && !user.password) {
+      return res.status(400).json({
+        message:
+          "This account was registered using Google. Please sign in with Google.",
+        success: false,
+      });
+    }
+
+    const resetToken = jwt.sign(
+      { id: user._id, email: user.email },
+      ConfigDB.JWT_SECRET,
+      { expiresIn: "15m" },
+    );
+
+    user.resetPasswordToken = resetToken;
+    user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+    await user.save();
+
+    const resetLink = `${getClientUrl()}/auth/reset-password?token=${resetToken}`;
+
+    await sendEmail({
+      to: user.email,
+      subject: "Snitch - Reset Your Password",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; background-color: #f8f9fa;">
+          <div style="background-color: #111827; padding: 25px; text-align: center; border-radius: 8px 8px 0 0;">
+            <h1 style="color: white; margin: 0; letter-spacing: 3px; font-family: serif; text-transform: uppercase;">Snitch</h1>
+          </div>
+          <div style="background-color: white; padding: 35px 30px; border-radius: 0 0 8px 8px; border: 1px solid #e5e7eb; border-top: none;">
+            <h2 style="color: #111827; margin-top: 0;">Reset Your Password</h2>
+            <p style="color: #4b5563; font-size: 15px; line-height: 1.6;">
+              Hi <strong>${user.fullname || "there"}</strong>,
+            </p>
+            <p style="color: #4b5563; font-size: 15px; line-height: 1.6;">
+              We received a request to reset your password for your Snitch account. Click the button below to choose a new password:
+            </p>
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${resetLink}" style="background-color: #111827; color: white; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px; display: inline-block; letter-spacing: 0.5px;">Reset Password</a>
+            </div>
+            <p style="color: #6b7280; font-size: 13px; line-height: 1.5;">
+              This password reset link will expire in <strong>15 minutes</strong>. If you did not request a password reset, you can safely ignore this email.
+            </p>
+            <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 25px 0;" />
+            <p style="color: #9ca3af; font-size: 12px; margin: 0;">
+              If the button doesn't work, copy and paste this link in your browser:<br />
+              <a href="${resetLink}" style="color: #047857; word-break: break-all;">${resetLink}</a>
+            </p>
+          </div>
+        </div>
+      `,
+    });
+
+    return res.status(200).json({
+      message: "Password reset link has been sent to your email.",
+      success: true,
+    });
+  } catch (error) {
+    console.error("Forgot password error:", error);
+    return res.status(500).json({
+      message: "Unable to process password reset. Please try again later.",
+      success: false,
+    });
+  }
+};
+
+export const resetPassword = async (req, res) => {
+  const { token, password } = req.body;
+
+  try {
+    let decoded;
+    try {
+      decoded = jwt.verify(token, ConfigDB.JWT_SECRET);
+    } catch (err) {
+      return res.status(400).json({
+        message: "Invalid or expired reset token. Please request a new link.",
+        success: false,
+      });
+    }
+
+    const user = await userModel.findOne({
+      _id: decoded.id,
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        message:
+          "Reset link is invalid or has already been used. Please request a new one.",
+        success: false,
+      });
+    }
+
+    user.password = password;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save();
+
+    return res.status(200).json({
+      message: "Password has been successfully reset! You can now log in.",
+      success: true,
+    });
+  } catch (error) {
+    console.error("Reset password error:", error);
+    return res.status(500).json({
+      message: "Failed to reset password. Please try again.",
+      success: false,
+    });
+  }
+};
+
+

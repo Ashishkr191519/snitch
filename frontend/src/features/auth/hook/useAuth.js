@@ -1,5 +1,12 @@
 import { useDispatch } from "react-redux";
-import { getMeUser, loginUser, logoutUser, registerUser } from "../service/auth.api";
+import {
+  getMeUser,
+  loginUser,
+  logoutUser,
+  registerUser,
+  forgotPasswordUser,
+  resetPasswordUser,
+} from "../service/auth.api";
 import { setError, setLoading, setUser } from "../state/authSlice";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
@@ -100,6 +107,43 @@ export const useAuth = () => {
     }
   };
 
+  const handleForgotPassword = async (data) => {
+    try {
+      dispatch(setLoading(true));
+      dispatch(setError(null));
+      const res = await forgotPasswordUser(data);
+      toast.success(res?.message || "Reset link sent to your email!");
+      return res;
+    } catch (error) {
+      const message =
+        error?.response?.data?.message || "Failed to send reset link";
+      dispatch(setError(message));
+      toast.error(message);
+      throw error;
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
+  const handleResetPassword = async (data) => {
+    try {
+      dispatch(setLoading(true));
+      dispatch(setError(null));
+      const res = await resetPasswordUser(data);
+      toast.success(res?.message || "Password reset successful! Please log in.");
+      navigate("/auth/login");
+      return res;
+    } catch (error) {
+      const message =
+        error?.response?.data?.message || "Failed to reset password";
+      dispatch(setError(message));
+      toast.error(message);
+      throw error;
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
   return {
     handleRegister,
     register,
@@ -112,7 +156,10 @@ export const useAuth = () => {
     setShowConfirmPassword,
     setShowPassword,
     handleLogin,
+    handleForgotPassword,
+    handleResetPassword,
     navigate,
+    reset,
     handleGetMe,
     handleLogout,
   };

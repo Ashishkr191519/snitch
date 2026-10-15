@@ -34,3 +34,14 @@ export const logoutUser = async () => {
   const response = await authApiInstance.post("/logout");
   return response.data;
 };
+
+export const forgotPasswordUser = async (data) => {
+  const response = await authApiInstance.post("/forgot-password", data);
+  return response.data;
+};
+
+export const resetPasswordUser = async (data) => {
+  const response = await authApiInstance.post("/reset-password", data);
+  return response.data;
+};
+

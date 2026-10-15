@@ -40,6 +40,12 @@ const userSchema = new mongoose.Schema(
     googleId: {
       type: String,
     },
+    resetPasswordToken: {
+      type: String,
+    },
+    resetPasswordExpires: {
+      type: Date,
+    },
   },
   { timestamps: true }
 );

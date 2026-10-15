@@ -48,9 +48,8 @@ productRouter.post(
   addProductVariant,
 );
 
-// Buyer Side Product Routes
-
-productRouter.get("/", authenticateUser, getAllProduct);
-productRouter.get("/:productId", authenticateUser, getSpecificProductDetails);
+// Buyer Side Product Routes (Publicly viewable catalog)
+productRouter.get("/", getAllProduct);
+productRouter.get("/:productId", getSpecificProductDetails);
 
 export default productRouter;

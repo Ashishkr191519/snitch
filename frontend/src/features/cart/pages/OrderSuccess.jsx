@@ -141,14 +141,21 @@ const OrderSuccess = () => {
           </h1>
 
           <p className="os-muted mt-7 max-w-md text-lg leading-relaxed">
-            We have received your payment. Keep the order ID on the slip handy
-            in case you need to contact us about this order.
+            We have received your payment. You can track your shipment status live
+            or continue shopping.
           </p>
 
           <div className="mt-10 flex flex-wrap gap-3">
             <button
               type="button"
               className="os-btn os-btn-primary"
+              onClick={() => navigate("/home/orders")}
+            >
+              Track Order
+            </button>
+            <button
+              type="button"
+              className="os-btn os-btn-ghost"
               onClick={() => navigate("/home")}
             >
               Continue shopping

@@ -1,39 +1,48 @@
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 
-const userSchema = new mongoose.Schema({
-  email: {
-    type: String,
-    required: true,
-    unique: true,
+const userSchema = new mongoose.Schema(
+  {
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    contact: {
+      type: String,
+      required: false,
+    },
+    address: {
+      street: { type: String, default: "" },
+      city: { type: String, default: "" },
+      state: { type: String, default: "" },
+      pincode: { type: String, default: "" },
+    },
+    password: {
+      type: String,
+      required: function () {
+        return !this.googleId;
+      },
+    },
+    fullname: {
+      type: String,
+      required: true,
+    },
+    isVerified: {
+      type: Boolean,
+      default: false,
+    },
+    role: {
+      type: String,
+      enum: ["buyer", "seller"],
+      default: "buyer",
+    },
+    googleId: {
+      type: String,
+    },
   },
-  contact: {
-    type: String,
-    required: false,
-  },
-  password: {
-    type: String,
-    required: function(){
-      return !this.googleId
-    }
-  },
-  fullname: {
-    type: String,
-    required: true,
-  },
-  isVerified: {
-    type: Boolean,
-    default: false,
-  },
-  role: {
-    type: String,
-    enum: ["buyer", "seller"],
-    default: "buyer",
-  },
-  googleId:{
-    type:String
-  }
-});
+  { timestamps: true }
+);
 
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;

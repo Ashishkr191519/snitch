@@ -64,3 +64,21 @@ export const addProductVariant = async (
 
   return response.data;
 };
+
+// Seller ke products ke orders fetch karne ke liye
+export const getSellerOrders = async () => {
+  const response = await axios.get("/api/cart/orders/seller-orders", {
+    withCredentials: true,
+  });
+  return response.data;
+};
+
+// Seller dwara order status update karne ke liye (Shipped / Delivered)
+export const updateOrderStatus = async ({ orderId, orderStatus }) => {
+  const response = await axios.patch(
+    `/api/cart/orders/status/${orderId}`,
+    { orderStatus },
+    { withCredentials: true },
+  );
+  return response.data;
+};

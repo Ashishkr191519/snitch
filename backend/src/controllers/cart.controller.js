@@ -4,6 +4,7 @@ import { stockOfVariant } from "../dao/stock.dao.js";
 import { createOrders } from "../services/payement.service.js";
 import { getCartDetails } from "../dao/cart.dao.js";
 import paymentModel from "../models/payment.model.js";
+import userModel from "../models/user.model.js";
 import { validatePaymentVerification } from "razorpay/dist/utils/razorpay-utils.js";
 import { ConfigDB } from "../config/config.js";
 
@@ -97,6 +98,7 @@ export const addToCart = async (req, res) => {
     });
   }
 };
+
 export const getCart = async (req, res) => {
   try {
     const user = req.user;
@@ -133,6 +135,7 @@ export const getCart = async (req, res) => {
     });
   }
 };
+
 export const incrementQuantity = async (req, res) => {
   try {
     const { productId, variantId } = req.params;
@@ -199,6 +202,7 @@ export const incrementQuantity = async (req, res) => {
     });
   }
 };
+
 export const decrementQuantity = async (req, res) => {
   try {
     const { productId, variantId } = req.params;
@@ -264,6 +268,7 @@ export const decrementQuantity = async (req, res) => {
     });
   }
 };
+
 export const removeItem = async (req, res) => {
   try {
     const { productId, variantId } = req.params;
@@ -298,9 +303,11 @@ export const removeItem = async (req, res) => {
     return res.status(500).json({ success: false, message: error.message });
   }
 };
+
 export const createCartOrder = async (req, res) => {
   try {
     const user = req.user;
+    const { shippingAddress } = req.body;
 
     const cart = await getCartDetails(user._id);
 
@@ -310,6 +317,20 @@ export const createCartOrder = async (req, res) => {
         success: false,
       });
     }
+
+    // Google login user ke DB me agar phone number nahi hai, toh auto-update karein
+        if (shippingAddress) {
+      await userModel.findByIdAndUpdate(user._id, {
+        ...(shippingAddress.phone && { contact: shippingAddress.phone }),
+        address: {
+          street: shippingAddress.street || "",
+          city: shippingAddress.city || "",
+          state: shippingAddress.state || "",
+          pincode: shippingAddress.pincode || "",
+        },
+      });
+    }
+
 
     const order = await createOrders({
       amount: cart.totalPrice,
@@ -325,6 +346,8 @@ export const createCartOrder = async (req, res) => {
         amount: cart.totalPrice,
         currency: cart.currency,
       },
+      shippingAddress: shippingAddress || {},
+      orderStatus: "placed",
       orderItems: cart.items.map((item) => ({
         title: item.product?.title || "Product",
         productId: item.product?._id,
@@ -354,6 +377,7 @@ export const createCartOrder = async (req, res) => {
     });
   }
 };
+
 export const verifyCartOrder = async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
@@ -423,6 +447,102 @@ export const verifyCartOrder = async (req, res) => {
     return res.status(500).json({
       message: "Payment verification error",
       success: false,
+      error: error.message,
+    });
+  }
+};
+
+// Customer ke saare placed orders fetch karne ke liye
+export const getMyOrders = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const orders = await paymentModel
+      .find({ user: userId, status: "paid" })
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      orders,
+    });
+  } catch (error) {
+    console.error("Get my orders error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch orders",
+      error: error.message,
+    });
+  }
+};
+
+// Seller ke products ke orders fetch karne ke liye
+export const getSellerOrders = async (req, res) => {
+  try {
+    const sellerId = req.user._id;
+
+    // Seller ke saare products find karein
+    const sellerProducts = await productModel.find({ seller: sellerId }).select("_id");
+    const productIds = sellerProducts.map((p) => p._id);
+
+    // Paid orders jisme seller ke products hain
+    const orders = await paymentModel
+      .find({
+        status: "paid",
+        "orderItems.productId": { $in: productIds },
+      })
+      .populate("user", "fullname email contact")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      orders,
+    });
+  } catch (error) {
+    console.error("Get seller orders error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch seller orders",
+      error: error.message,
+    });
+  }
+};
+
+// Seller ya Admin dwara order status change karne ke liye
+export const updateOrderStatus = async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const { orderStatus } = req.body;
+
+    const validStatuses = ["placed", "processing", "shipped", "delivered", "cancelled"];
+    if (!validStatuses.includes(orderStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid status value",
+      });
+    }
+
+    const order = await paymentModel.findByIdAndUpdate(
+      orderId,
+      { orderStatus },
+      { new: true }
+    );
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Order status updated successfully",
+      order,
+    });
+  } catch (error) {
+    console.error("Update order status error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update order status",
       error: error.message,
     });
   }

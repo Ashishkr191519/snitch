@@ -8,6 +8,7 @@ import {
   getCart,
   createCartOrder,
   verifyCartOrder,
+  getMyOrders
 } from "../service/cart.api";
 
 import {
@@ -128,8 +129,8 @@ export const useCart = () => {
     }
   };
   // create cart orders
-  const handleCreateCartOrder = async () => {
-    const data = await createCartOrder();
+  const handleCreateCartOrder = async (shippingAddress) => {
+    const data = await createCartOrder(shippingAddress);
     return data.order;
   };
   const handleVerifyCartOrder = async ({
@@ -153,6 +154,11 @@ export const useCart = () => {
     }
     return data.success;
   };
+  const handleGetMyOrders = async () => {
+    const data = await getMyOrders();
+    return data.orders || [];
+  };
+
 
   return {
     handleAddToCart,
@@ -161,6 +167,7 @@ export const useCart = () => {
     handleDecrementCartItem,
     handleRemoveCartItem,
     handleCreateCartOrder,
-    handleVerifyCartOrder
+    handleVerifyCartOrder,
+    handleGetMyOrders
   };
 };

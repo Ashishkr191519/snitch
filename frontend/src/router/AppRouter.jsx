@@ -20,6 +20,7 @@ import WishlistPage from "../features/wishlist/pages/WishListPage";
 import MenProducts from "../features/home/pages/MensProductPage";
 import WomenProducts from "../features/home/pages/WomenProductPage";
 import KidsProductPage from "../features/home/pages/KidsProductPage";
+import MyOrdersPage from "../features/cart/pages/MyOrdersPage";
 
 const AppRouter = () => {
   const router = createBrowserRouter([
@@ -85,11 +86,15 @@ const AppRouter = () => {
                 },
                 {
                   path: "/home/womens",
-                  element:<WomenProducts/>
+                  element: <WomenProducts />
                 },
                 {
                   path: "/home/kids",
-                  element:<KidsProductPage/>
+                  element: <KidsProductPage />
+                },
+                {
+                  path: "/home/orders",
+                  element: <MyOrdersPage />,
                 },
               ],
             },

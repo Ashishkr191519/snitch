@@ -36,10 +36,13 @@ export const removeItem = async ({ productId, variantId }) => {
   );
   return response.data;
 };
-export const createCartOrder = async () => {
-  const response = await cartInstance.post("/payment/create/order");
+export const createCartOrder = async (shippingAddress) => {
+  const response = await cartInstance.post("/payment/create/order", {
+    shippingAddress,
+  });
   return response.data;
 };
+
 export const verifyCartOrder = async ({
   razorpay_order_id,
   razorpay_payment_id,
@@ -52,3 +55,8 @@ export const verifyCartOrder = async ({
   });
   return response.data
 };
+export const getMyOrders = async () => {
+  const response = await cartInstance.get("/orders/my-orders");
+  return response.data;
+};
+

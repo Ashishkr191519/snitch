@@ -24,6 +24,8 @@ const Login = () => {
         <img
           src="/screen.png"
           alt="SNITCH fashion campaign"
+          fetchPriority="high"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover object-top brightness-[0.95] contrast-[1.03]"
         />
 

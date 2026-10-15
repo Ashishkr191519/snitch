@@ -27,6 +27,8 @@ const Register = () => {
         <img
           src="/screen2.png"
           alt="SNITCH fashion collection"
+          fetchPriority="high"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover object-top brightness-[0.95] contrast-[1.03]"
         />
 

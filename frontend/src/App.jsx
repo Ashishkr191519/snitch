@@ -25,6 +25,8 @@ const App = () => {
         <img
           src="/screen 3.png"
           alt="SNITCH Campaign"
+          fetchPriority="high"
+          decoding="async"
           className="h-full w-full object-cover object-top sm:object-[center_20%] lg:object-center animate-fade-scale"
         />
 

@@ -34,6 +34,8 @@ const SellerProductCard = ({ product, onClick, onEdit, onDelete }) => {
           <img
             src={image}
             alt={product.images?.[0]?.alt || product.title || "Product"}
+            loading="lazy"
+            decoding="async"
             className="
         w-full h-full
         object-contain

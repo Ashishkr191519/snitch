@@ -323,6 +323,8 @@ const SellerProductDetails = () => {
                 <img
                   src={primaryProductImage}
                   alt={product?.title || "Product"}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               ) : (
@@ -674,6 +676,8 @@ const SellerProductDetails = () => {
                             <img
                               src={primaryUrl}
                               alt="Variant"
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-full object-cover"
                             />
                           ) : (

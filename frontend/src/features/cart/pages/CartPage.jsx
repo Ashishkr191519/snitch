@@ -276,6 +276,8 @@ const Cart = () => {
                         <img
                           src={image}
                           alt={product?.title || "Product"}
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover"
                         />
                       </div>

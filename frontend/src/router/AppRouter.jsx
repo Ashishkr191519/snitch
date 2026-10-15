@@ -1,32 +1,40 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router";
-import App from "../App";
 import AuthLayout from "../app/layouts/AuthLayout";
-import LoginPage from "../features/auth/pages/LoginPage";
-import RegisterPage from "../features/auth/pages/RegisterPage";
-import CreateProduct from "../features/products/pages/CreateProduct";
-import SellerDashboard from "../features/products/pages/SellerDashboard";
-import PublicProtectedRoutes from "../app/protectedRoutes/PublicProtectedRoutes";
 import SellerLayout from "../app/layouts/SellerLayout";
-import SellerProtectedRoute from "../app/protectedRoutes/SellerProtectedRoute";
-import AuthInitializer from "../app/store/pages/AuthInitializer";
-import PrivateProtectedRoute from "../app/protectedRoutes/PrivateProtectedRoute";
 import MainLayout from "../app/layouts/MainLayout";
-import Homepage from "../features/home/pages/Homepage";
-import ProductDetails from "../features/home/pages/ProductDetails";
-import SellerProductDetails from "../features/products/pages/SellerProductDetails";
-import CartPage from "../features/cart/pages/CartPage";
-import OrderSuccess from "../features/cart/pages/OrderSuccess";
-import WishlistPage from "../features/wishlist/pages/WishListPage";
-import MenProducts from "../features/home/pages/MensProductPage";
-import WomenProducts from "../features/home/pages/WomenProductPage";
-import KidsProductPage from "../features/home/pages/KidsProductPage";
-import MyOrdersPage from "../features/cart/pages/MyOrdersPage";
+import PublicProtectedRoutes from "../app/protectedRoutes/PublicProtectedRoutes";
+import SellerProtectedRoute from "../app/protectedRoutes/SellerProtectedRoute";
+import PrivateProtectedRoute from "../app/protectedRoutes/PrivateProtectedRoute";
+import AuthInitializer from "../app/store/pages/AuthInitializer";
+import PageLoader from "../app/components/PageLoader";
+
+// Lazy-loaded page components for route-level code splitting
+const App = lazy(() => import("../App"));
+const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
+const RegisterPage = lazy(() => import("../features/auth/pages/RegisterPage"));
+const Homepage = lazy(() => import("../features/home/pages/Homepage"));
+const ProductDetails = lazy(() => import("../features/home/pages/ProductDetails"));
+const CartPage = lazy(() => import("../features/cart/pages/CartPage"));
+const OrderSuccess = lazy(() => import("../features/cart/pages/OrderSuccess"));
+const WishlistPage = lazy(() => import("../features/wishlist/pages/WishListPage"));
+const MenProducts = lazy(() => import("../features/home/pages/MensProductPage"));
+const WomenProducts = lazy(() => import("../features/home/pages/WomenProductPage"));
+const KidsProductPage = lazy(() => import("../features/home/pages/KidsProductPage"));
+const MyOrdersPage = lazy(() => import("../features/cart/pages/MyOrdersPage"));
+const CreateProduct = lazy(() => import("../features/products/pages/CreateProduct"));
+const SellerDashboard = lazy(() => import("../features/products/pages/SellerDashboard"));
+const SellerProductDetails = lazy(() => import("../features/products/pages/SellerProductDetails"));
 
 const AppRouter = () => {
   const router = createBrowserRouter([
     {
       path: "/",
-      element: <App />,
+      element: (
+        <Suspense fallback={<PageLoader />}>
+          <App />
+        </Suspense>
+      ),
     },
     {
       element: <AuthInitializer />,

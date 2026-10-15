@@ -38,6 +38,8 @@ const WishlistCard = ({ product, onOpen }) => {
         <img
           src={mainImage}
           alt={product.title}
+          loading="lazy"
+          decoding="async"
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 group-hover:opacity-0 ${
             soldOut ? "grayscale opacity-70" : ""
           }`}
@@ -46,6 +48,8 @@ const WishlistCard = ({ product, onOpen }) => {
         <img
           src={hoverImage}
           alt={product.title}
+          loading="lazy"
+          decoding="async"
           className={`absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${
             soldOut ? "grayscale opacity-70" : ""
           }`}

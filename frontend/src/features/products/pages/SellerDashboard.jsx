@@ -478,6 +478,8 @@ const SellerDashboard = () => {
                                       "https://placehold.co/400x500?text=SNITCH"
                                     }
                                     alt={item.title || "Product"}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="h-full w-full object-cover"
                                   />
                                 </div>
@@ -659,6 +661,8 @@ const ProductCard = ({ product, openMenu, setOpenMenu, formatDate, navigate }) =
           <img
             src={image}
             alt={product.images?.[0]?.alt || product.title}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
         ) : (

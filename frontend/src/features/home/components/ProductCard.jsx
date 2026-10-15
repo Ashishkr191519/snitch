@@ -25,6 +25,8 @@ const ProductCard = ({
           <img
             src={image}
             alt={product.images?.[0]?.alt || product.title || "Product"}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
           />
         ) : (

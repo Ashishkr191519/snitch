@@ -564,6 +564,8 @@ const ProductDetails = () => {
                     <img
                       src={img.url}
                       alt={img.alt || `Thumbnail ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </button>
@@ -577,6 +579,9 @@ const ProductDetails = () => {
                   <img
                     src={currentImage}
                     alt={product.title}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                     className={`w-full h-full object-cover transition-transform duration-300 ${zoomed ? "scale-150 cursor-zoom-out" : "cursor-zoom-in"
                       }`}
                     onClick={() => setZoomed(!zoomed)}

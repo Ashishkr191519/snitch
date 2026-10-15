@@ -205,6 +205,9 @@ const Homepage = () => {
                 <img
                   src="/screen 5.png"
                   alt="SNITCH fashion collection"
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105"
                 />
 
@@ -440,6 +443,8 @@ const Homepage = () => {
                 <img
                   src="/screen 3.png"
                   alt="SNITCH collection"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                 />
 

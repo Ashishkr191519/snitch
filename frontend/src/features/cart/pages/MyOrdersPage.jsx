@@ -262,6 +262,8 @@ const MyOrdersPage = () => {
                                                                 <img
                                                                     src={image}
                                                                     alt={item.title || "Product"}
+                                                                    loading="lazy"
+                                                                    decoding="async"
                                                                     className="h-full w-full object-cover"
                                                                 />
                                                             </div>

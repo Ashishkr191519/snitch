@@ -320,6 +320,7 @@ const KidsProducts = () => {
                             src={image}
                             alt={product.images?.[0]?.alt || product.title}
                             loading="lazy"
+                            decoding="async"
                             className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
                               outOfStock ? "grayscale" : ""
                             }`}

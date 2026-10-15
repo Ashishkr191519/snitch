@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { useAllProduct } from "../hook/useAllProduct";
 
@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 import ProductCard from "../components/ProductCard";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import Navbar from "../components/Navbar";
 import { useWishlist } from "../../wishlist/hooks/useWishlist";
 import { useCart } from "../../cart/hook/useCart";
@@ -34,12 +34,29 @@ const Homepage = () => {
 
   const wishlist = useSelector((state) => state.wishlist.items);
   const [toast, setToast] = useState("");
-  const [activeCategory, setActiveCategory] = useState("all");
+  const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(
-    () => new URLSearchParams(window.location.search).get("search") || "",
+    () => searchParams.get("search") || "",
   );
+  const [sortBy, setSortBy] = useState("recommended");
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const q = searchParams.get("search");
+    if (q !== null) {
+      setSearchQuery(q);
+    }
+  }, [searchParams]);
+
+  const handleSearchChange = (val) => {
+    setSearchQuery(val);
+    if (val) {
+      setSearchParams({ search: val }, { replace: true });
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+  };
 
   useEffect(() => {
     getAllBuyerProducts();
@@ -108,59 +125,33 @@ const Homepage = () => {
     }
   };
 
-  /* ================= CATEGORIES ================= */
-
-  const categories = [
-    {
-      label: "All Pieces",
-      value: "all",
-    },
-    {
-      label: "New Arrivals",
-      value: "new",
-    },
-    {
-      label: "Shirts",
-      value: "shirts",
-    },
-    {
-      label: "T-Shirts",
-      value: "tshirts",
-    },
-    {
-      label: "Trousers",
-      value: "trousers",
-    },
-    {
-      label: "Jeans",
-      value: "jeans",
-    },
-    {
-      label: "Jackets",
-      value: "jackets",
-    },
-    {
-      label: "Accessories",
-      value: "accessories",
-    },
-  ];
-
   /* ================= FILTER PRODUCTS ================= */
 
   const query = searchQuery.trim().toLowerCase();
 
-  const filteredProducts = allProducts.filter((product) => {
-    const matchesCategory =
-      activeCategory === "all" ||
-      product.category?.toLowerCase() === activeCategory.toLowerCase();
+  const filteredProducts = useMemo(() => {
+    let products = [...(allProducts || [])];
 
-    const matchesSearch =
-      !query ||
-      product.title?.toLowerCase().includes(query) ||
-      product.category?.toLowerCase().includes(query);
+    if (query) {
+      products = products.filter((product) => {
+        return (
+          product.title?.toLowerCase().includes(query) ||
+          product.category?.toLowerCase().includes(query) ||
+          product.description?.toLowerCase().includes(query)
+        );
+      });
+    }
 
-    return matchesCategory && matchesSearch;
-  });
+    if (sortBy === "low-to-high") {
+      products.sort((a, b) => (a.price?.amount ?? 0) - (b.price?.amount ?? 0));
+    } else if (sortBy === "high-to-low") {
+      products.sort((a, b) => (b.price?.amount ?? 0) - (a.price?.amount ?? 0));
+    } else if (sortBy === "newest") {
+      products.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
+
+    return products;
+  }, [allProducts, query, sortBy]);
 
   return (
     <div className="w-full min-h-screen bg-[#f8f9fa] text-[#222222] antialiased font-sans">
@@ -183,7 +174,7 @@ const Homepage = () => {
         <Navbar
           wishlist={wishlist}
           searchQuery={searchQuery}
-          onSearch={setSearchQuery}
+          onSearch={handleSearchChange}
         />
       </header>
 
@@ -341,29 +332,6 @@ const Homepage = () => {
             </div>
           </div>
 
-          {/* Categories */}
-
-          <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide">
-            {categories.map((category) => {
-              const active = activeCategory === category.value;
-
-              return (
-                <button
-                  key={category.value}
-                  type="button"
-                  onClick={() => setActiveCategory(category.value)}
-                  className={`px-4 py-2 rounded-full text-xs whitespace-nowrap transition-all ${
-                    active
-                      ? "bg-black text-white shadow-sm"
-                      : "bg-[#f3f4f5] text-[#333333] hover:bg-emerald-700 hover:text-white"
-                  }`}
-                >
-                  {category.label}
-                </button>
-              );
-            })}
-          </div>
-
           {/* Filters */}
 
           <div className="flex items-center justify-between py-3 mb-7 bg-white rounded-xl px-3 sm:px-4 shadow-sm">
@@ -376,11 +344,15 @@ const Homepage = () => {
             </button>
 
             <div className="relative">
-              <select className="appearance-none bg-[#edeeef] text-[#222222] text-sm py-2 pl-3 pr-8 rounded-lg outline-none cursor-pointer hover:bg-emerald-700 hover:text-white transition-colors">
-                <option>Recommended</option>
-                <option>Price: Low to High</option>
-                <option>Price: High to Low</option>
-                <option>Newest</option>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="appearance-none bg-[#edeeef] text-[#222222] text-sm py-2 pl-3 pr-8 rounded-lg outline-none cursor-pointer hover:bg-emerald-700 hover:text-white transition-colors"
+              >
+                <option value="recommended">Recommended</option>
+                <option value="low-to-high">Price: Low to High</option>
+                <option value="high-to-low">Price: High to Low</option>
+                <option value="newest">Newest</option>
               </select>
 
               <ChevronDown
@@ -408,8 +380,20 @@ const Homepage = () => {
               </h3>
 
               <p className="text-sm text-[#333333] mt-2">
-                There are currently no products available.
+                {query
+                  ? `No styles match "${searchQuery}". Try a different keyword.`
+                  : "There are currently no products available."}
               </p>
+
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => handleSearchChange("")}
+                  className="mt-4 px-5 py-2.5 bg-black text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition cursor-pointer"
+                >
+                  Clear Search
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3 sm:gap-x-4 lg:gap-x-5 gap-y-8 sm:gap-y-9">

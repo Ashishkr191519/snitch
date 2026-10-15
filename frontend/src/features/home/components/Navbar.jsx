@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Menu,
   X,
@@ -25,10 +25,16 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
   const cart = useSelector((state) => state.cart.items);
   const user = useSelector((state) => state.auth.user);
 
-  const [showSearch, setShowSearch] = useState(false);
+  const [showSearch, setShowSearch] = useState(() => Boolean(searchQuery));
   const [localQuery, setLocalQuery] = useState("");
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (searchQuery) {
+      setShowSearch(true);
+    }
+  }, [searchQuery]);
 
   // Homepage passes onSearch (live filtering). Other pages fall back to local state + navigate.
   const searchValue = onSearch ? searchQuery : localQuery;
@@ -372,6 +378,40 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
                     </button>
                   </div>
                 )}
+              </div>
+
+              {/* Mobile Search Input */}
+              <div className="p-3 pb-1">
+                <form
+                  onSubmit={(e) => {
+                    handleSearchSubmit(e);
+                    setMobileMenuOpen(false);
+                  }}
+                  className="relative"
+                >
+                  <Search
+                    size={16}
+                    strokeWidth={1.8}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400"
+                  />
+                  <input
+                    type="text"
+                    value={searchValue}
+                    onChange={(e) => handleSearchChange(e.target.value)}
+                    placeholder="Search styles..."
+                    className="w-full bg-gray-100 text-gray-900 text-xs py-2.5 pl-9 pr-8 rounded-xl outline-none focus:ring-1 focus:ring-black"
+                  />
+                  {searchValue && (
+                    <button
+                      type="button"
+                      aria-label="Clear mobile search"
+                      onClick={() => handleSearchChange("")}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black cursor-pointer"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </form>
               </div>
 
               {/* Primary Categories (Shop, Men, Women, Kids) */}

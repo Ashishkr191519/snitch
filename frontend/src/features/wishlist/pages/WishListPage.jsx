@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import { Heart, ShoppingBag, ArrowRight } from "lucide-react";
@@ -125,6 +125,19 @@ const WishlistPage = () => {
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return products;
+    return products.filter((p) => {
+      return (
+        p.title?.toLowerCase().includes(q) ||
+        p.description?.toLowerCase().includes(q) ||
+        p.category?.toLowerCase().includes(q)
+      );
+    });
+  }, [products, searchQuery]);
 
   useEffect(() => {
     const loadWishlist = async () => {
@@ -139,7 +152,11 @@ const WishlistPage = () => {
   return (
     <div className="w-full min-h-screen bg-[#f8f9fa] text-[#222222] antialiased font-sans">
       <header className="fixed top-0 left-0 right-0 z-50">
-        <Navbar wishlist={wishlistIds} />
+        <Navbar
+          wishlist={wishlistIds}
+          searchQuery={searchQuery}
+          onSearch={setSearchQuery}
+        />
       </header>
 
       <main className="w-full pt-16">
@@ -177,7 +194,7 @@ const WishlistPage = () => {
 
         {/* ================= CONTENT ================= */}
 
-        <section className="w-full max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-5 py-10 sm:py-14">
+        <section id="catalog" className="w-full max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-5 py-10 sm:py-14">
           {loading ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 sm:gap-x-4 lg:gap-x-5 gap-y-10">
               {[...Array(4)].map((_, i) => (
@@ -211,9 +228,31 @@ const WishlistPage = () => {
                 <ArrowRight size={17} strokeWidth={2} />
               </button>
             </div>
+          ) : filteredProducts.length === 0 ? (
+            <div className="py-20 text-center max-w-md mx-auto">
+              <div className="w-16 h-16 mx-auto rounded-full bg-white shadow-sm flex items-center justify-center">
+                <Heart size={26} strokeWidth={1.6} className="text-[#555555]" />
+              </div>
+
+              <h2 className="text-2xl font-semibold mt-6 text-[#1f1f1f]">
+                No matching saved items
+              </h2>
+
+              <p className="text-sm text-[#333333] mt-2">
+                No items in your wishlist match "{searchQuery}".
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="mt-7 inline-flex items-center gap-2 px-7 py-3 rounded-lg bg-black text-white text-sm font-semibold hover:bg-emerald-700 transition-colors cursor-pointer"
+              >
+                Clear Search
+              </button>
+            </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 sm:gap-x-4 lg:gap-x-5 gap-y-10">
-              {products.map((product) => (
+              {filteredProducts.map((product) => (
                 <WishlistCard
                   key={product._id}
                   product={product}

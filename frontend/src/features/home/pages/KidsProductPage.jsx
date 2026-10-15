@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 import { Heart, ShoppingBag, Package } from "lucide-react";
 
@@ -21,9 +21,28 @@ const KidsProducts = () => {
 
   const wishlist = useSelector((state) => state.wishlist.items);
 
-  const [activeFilter, setActiveFilter] = useState("all");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(
+    () => searchParams.get("search") || "",
+  );
   const [sortBy, setSortBy] = useState("recommended");
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const q = searchParams.get("search");
+    if (q !== null) {
+      setSearchQuery(q);
+    }
+  }, [searchParams]);
+
+  const handleSearchChange = (val) => {
+    setSearchQuery(val);
+    if (val) {
+      setSearchParams({ search: val }, { replace: true });
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+  };
 
   const [toast, setToast] = useState("");
   const [addingProductId, setAddingProductId] = useState(null);
@@ -108,44 +127,25 @@ const KidsProducts = () => {
   };
 
   // Men products only
-  const menProducts = useMemo(() => {
+  // Kids products only
+  const kidsProducts = useMemo(() => {
     return (allProducts || []).filter(
       (product) => product.category?.toLowerCase() === "kids",
     );
   }, [allProducts]);
 
-  // Category filtering and sorting
+  // Category filtering, search and sorting
   const filteredProducts = useMemo(() => {
-    let products = [...menProducts];
+    let products = [...kidsProducts];
 
-    /*
-      Abhi backend schema mein category = "men" hai.
-      Shirts, jeans, trousers jaise subcategories ke liye
-      separate backend field available nahi hai.
-
-      Isliye filhaal All Products filter functional hai.
-    */
-
-    if (activeFilter !== "all") {
+    const query = searchQuery.trim().toLowerCase();
+    if (query) {
       products = products.filter((product) => {
-        const searchableText = [
-          product.title,
-          product.description,
-          product.collection,
-          product.displayCategory,
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-
-        if (activeFilter === "new") {
-          return (
-            new Date(product.createdAt).getTime() >
-            Date.now() - 30 * 24 * 60 * 60 * 1000
-          );
-        }
-
-        return searchableText.includes(activeFilter);
+        return (
+          product.title?.toLowerCase().includes(query) ||
+          product.description?.toLowerCase().includes(query) ||
+          product.category?.toLowerCase().includes(query)
+        );
       });
     }
 
@@ -158,7 +158,7 @@ const KidsProducts = () => {
     }
 
     return products;
-  }, [menProducts, activeFilter, sortBy]);
+  }, [kidsProducts, searchQuery, sortBy]);
 
   return (
     <div className="w-full min-h-screen bg-[#F9F9F9] text-[#1A1C1C] antialiased font-sans">
@@ -175,7 +175,11 @@ const KidsProducts = () => {
         </div>
 
         {/* Main Navbar */}
-        <Navbar wishlist={wishlist} />
+        <Navbar
+          wishlist={wishlist}
+          searchQuery={searchQuery}
+          onSearch={handleSearchChange}
+        />
       </header>
 
       <main className="w-full pt-[88px] text-[#1A1C1C]">
@@ -192,40 +196,10 @@ const KidsProducts = () => {
               </h1>
 
               <p className="mt-3 max-w-xl text-sm leading-6 text-[#646464] md:text-base">
-                Disciplined tailoring, architectural silhouettes, and
-                contemporary everyday menswear essentials engineered for formal
-                precision.
+                Playful designs, durable silhouettes, and contemporary everyday kids
+                essentials engineered for modern comfort.
               </p>
             </div>
-          </div>
-        </section>
-
-        {/* Category Filters */}
-        <section className="px-4 md:px-12">
-          <div className="flex gap-2 overflow-x-auto pb-3">
-            {[
-              { label: "All Pieces", value: "all" },
-              { label: "New Arrivals", value: "new" },
-              { label: "Shirts", value: "shirts" },
-              { label: "T-Shirts", value: "tshirts" },
-              { label: "Trousers", value: "trousers" },
-              { label: "Jeans", value: "jeans" },
-              { label: "Jackets", value: "jackets" },
-              { label: "Accessories", value: "accessories" },
-            ].map((category) => (
-              <button
-                key={category.value}
-                type="button"
-                onClick={() => setActiveFilter(category.value)}
-                className={`shrink-0 rounded-full px-4 py-2 text-xs transition ${
-                  activeFilter === category.value
-                    ? "bg-black text-white"
-                    : "bg-[#E8E8E8] text-[#333] hover:bg-black hover:text-white"
-                }`}
-              >
-                {category.label}
-              </button>
-            ))}
           </div>
         </section>
 
@@ -254,7 +228,7 @@ const KidsProducts = () => {
         </section>
 
         {/* Product Grid */}
-        <section className="px-4 py-8 md:px-12 md:py-10">
+        <section id="catalog" className="px-4 py-8 md:px-12 md:py-10">
           {loading ? (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4 lg:gap-6">
               {Array.from({ length: 8 }).map((_, index) => (
@@ -275,15 +249,28 @@ const KidsProducts = () => {
               </h2>
 
               <p className="mt-2 text-sm text-[#646464]">
-                There are no products available in this category.
+                {searchQuery.trim()
+                  ? `No styles match your search "${searchQuery}".`
+                  : "There are no products available in this category."}
               </p>
 
-              <button
-                onClick={() => setActiveFilter("all")}
-                className="mt-5 bg-black px-6 py-3 text-xs uppercase tracking-wider text-white"
-              >
-                View All Products
-              </button>
+              {searchQuery.trim() ? (
+                <button
+                  type="button"
+                  onClick={() => handleSearchChange("")}
+                  className="mt-5 bg-black px-6 py-3 text-xs uppercase tracking-wider text-white hover:bg-emerald-700 transition cursor-pointer"
+                >
+                  Clear Search
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleSearchChange("")}
+                  className="mt-5 bg-black px-6 py-3 text-xs uppercase tracking-wider text-white"
+                >
+                  View All Products
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">

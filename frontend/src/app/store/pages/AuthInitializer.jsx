@@ -2,6 +2,7 @@ import { useSelector } from "react-redux";
 import { Outlet } from "react-router";
 import { useAuth } from "../../../features/auth/hook/useAuth";
 import { useEffect } from "react";
+import ScrollToTop from "../../components/ScrollToTop";
 
 const AuthInitializer = () => {
   const { handleGetMe } = useAuth();
@@ -39,7 +40,12 @@ const AuthInitializer = () => {
     );
   }
 
-  return <Outlet />;
+  return (
+    <>
+      <ScrollToTop />
+      <Outlet />
+    </>
+  );
 };
 
 export default AuthInitializer;

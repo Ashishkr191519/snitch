@@ -250,12 +250,13 @@ const Homepage = () => {
                       <ArrowRight size={17} strokeWidth={2} />
                     </a>
 
-                    <a
-                      href="#lookbook"
-                      className="px-6 py-3 rounded-lg bg-white/10 hover:bg-emerald-700 backdrop-blur-md text-white text-sm font-semibold transition"
+                    <button
+                      type="button"
+                      onClick={() => navigate("/home/explore")}
+                      className="px-6 py-3 rounded-lg bg-white/10 hover:bg-emerald-700 backdrop-blur-md text-white text-sm font-semibold transition cursor-pointer"
                     >
                       Explore Collection
-                    </a>
+                    </button>
                   </div>
                 </div>
 
@@ -482,13 +483,14 @@ const Homepage = () => {
                 </div>
 
                 <div>
-                  <a
-                    href="#catalog"
-                    className="inline-flex items-center gap-2 px-7 py-3 rounded-lg bg-black text-white text-sm font-semibold hover:bg-emerald-700 transition"
+                  <button
+                    type="button"
+                    onClick={() => navigate("/home/explore")}
+                    className="inline-flex items-center gap-2 px-7 py-3 rounded-lg bg-black text-white text-sm font-semibold hover:bg-emerald-700 transition cursor-pointer"
                   >
                     Explore Collection
                     <ArrowUpRight size={17} strokeWidth={1.9} />
-                  </a>
+                  </button>
                 </div>
               </div>
             </div>

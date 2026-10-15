@@ -8,14 +8,14 @@ const App = () => {
 
   const handleContinueShopping = () => {
     if (!user) {
-      navigate("/home");
+      navigate("/home/explore");
       return;
     }
     if (user.role === "seller") {
       navigate("/seller/dashboard");
       return;
     }
-    navigate("/home");
+    navigate("/home/explore");
   };
 
   return (

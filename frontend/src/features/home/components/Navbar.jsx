@@ -65,6 +65,7 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
 
   const navItems = [
     { label: "Shop All", path: "/home", badge: "All" },
+    { label: "Collections", path: "/home/explore", badge: "Vibes" },
     { label: "Men", path: "/home/mens", badge: "Trending" },
     { label: "Women", path: "/home/womens", badge: "New" },
     { label: "Kids", path: "/home/kids", badge: "Popular" },

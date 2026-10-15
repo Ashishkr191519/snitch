@@ -27,6 +27,7 @@ const MyOrdersPage = lazy(() => import("../features/cart/pages/MyOrdersPage"));
 const CreateProduct = lazy(() => import("../features/products/pages/CreateProduct"));
 const SellerDashboard = lazy(() => import("../features/products/pages/SellerDashboard"));
 const SellerProductDetails = lazy(() => import("../features/products/pages/SellerProductDetails"));
+const ExploreCollectionPage = lazy(() => import("../features/home/pages/ExploreCollectionPage"));
 
 const AppRouter = () => {
   const router = createBrowserRouter([
@@ -81,6 +82,14 @@ const AppRouter = () => {
                 {
                   path: "",
                   element: <Homepage />,
+                },
+                {
+                  path: "/home/explore",
+                  element: <ExploreCollectionPage />,
+                },
+                {
+                  path: "/home/collections",
+                  element: <ExploreCollectionPage />,
                 },
                 {
                   path: "/home/:productId",

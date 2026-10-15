@@ -1,10 +1,12 @@
 import axios from 'axios' 
 
 
+const API_BASE = import.meta.env.VITE_API_URL || "";
+
 const fetchAllProductApi = axios.create({
-    baseURL:"/api/products",
-    withCredentials:true
-})
+  baseURL: `${API_BASE}/api/products`,
+  withCredentials: true,
+});
 
 export const getAllProducts = async () => {
     const response = await fetchAllProductApi.get("/")

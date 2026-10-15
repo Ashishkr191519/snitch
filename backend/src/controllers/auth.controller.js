@@ -3,6 +3,17 @@ import userModel from "../models/user.model.js";
 import jwt from "jsonwebtoken";
 import { sendEmail } from "../services/gmail.service.js";
 
+const isProduction = process.env.NODE_ENV === "production";
+const getClientUrl = () => process.env.CLIENT_URL || "http://localhost:5173";
+const getServerUrl = () => process.env.SERVER_URL || "http://localhost:3000";
+
+const getCookieOptions = () => ({
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+});
+
 export const registerUser = async (req, res) => {
   const { fullname, contact, password, isSeller, email } = req.body;
 
@@ -17,7 +28,7 @@ export const registerUser = async (req, res) => {
           ConfigDB.JWT_SECRET,
           { expiresIn: "1h" },
         );
-        const verificationLink = `http://localhost:3000/api/auth/verify-email?token=${emailVerificationToken}`;
+        const verificationLink = `${getServerUrl()}/api/auth/verify-email?token=${emailVerificationToken}`;
 
         await sendEmail({
           to: email,
@@ -75,7 +86,7 @@ export const registerUser = async (req, res) => {
       ConfigDB.JWT_SECRET,
       { expiresIn: "1h" },
     );
-    const verificationLink = `http://localhost:3000/api/auth/verify-email?token=${emailVerificationToken}`;
+    const verificationLink = `${getServerUrl()}/api/auth/verify-email?token=${emailVerificationToken}`;
 
     await sendEmail({
       to: email,
@@ -234,7 +245,7 @@ export const verifyEmail = async (req, res) => {
         </p>
 
         <a
-          href="http://localhost:5173/auth/login"
+          href="${getClientUrl()}/auth/login"
           style="
             display: inline-block;
             margin-top: 20px;
@@ -277,7 +288,7 @@ export const verifyEmail = async (req, res) => {
       <div style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
         <h2>Verification Link Expired or Invalid</h2>
         <p style="color: #666;">The verification token is invalid or has expired.</p>
-        <a href="http://localhost:5173/auth/login" style="display: inline-block; margin-top: 20px; padding: 10px 20px; background-color: #111827; color: white; text-decoration: none; border-radius: 5px;">Go to Login</a>
+        <a href="${getClientUrl()}/auth/login" style="display: inline-block; margin-top: 20px; padding: 10px 20px; background-color: #111827; color: white; text-decoration: none; border-radius: 5px;">Go to Login</a>
       </div>
     `);
   }
@@ -315,12 +326,7 @@ export const loginUser = async (req, res) => {
       expiresIn: "7d",
     });
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("token", token, getCookieOptions());
     return res.status(200).json({
       message: "Login successful",
       success: true,
@@ -373,21 +379,16 @@ export const googleCallback = async (req, res) => {
       },
     );
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("token", token, getCookieOptions());
 
     if (user.role === "seller") {
-      return res.redirect("http://localhost:5173/seller/dashboard");
+      return res.redirect(`${getClientUrl()}/seller/dashboard`);
     }
 
-    return res.redirect("http://localhost:5173/home");
+    return res.redirect(`${getClientUrl()}/home`);
   } catch (error) {
     console.error("Google Callback Error:", error);
-    return res.redirect("http://localhost:5173/auth/login?error=oauth_failed");
+    return res.redirect(`${getClientUrl()}/auth/login?error=oauth_failed`);
   }
 };
 export const getMe = async (req, res) => {
@@ -411,8 +412,8 @@ export const getMe = async (req, res) => {
 export const logoutUser = async (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
   });
   return res.status(200).json({
     message: "Logged out successfully",

@@ -40,35 +40,42 @@ const Cart = () => {
   }, []);
 
   const handleCheckOut = async () => {
-    const order = await handleCreateCartOrder();
-    console.log(order);
-    const options = {
-      key: "rzp_test_TmozXqWeq3uDHI",
-      amount: order.amount, // Amount in paise
-      currency: order.currency,
-      name: "Test Company",
-      description: "Test Transaction",
-      order_id: order.id, // Generate order_id on server
-      handler: async (response) => {
-        const isValid = await handleVerifyCartOrder(response);
-        if (isValid) {
-          navigate(
-            `/home/cart/order-success?order_id=${response.razorpay_order_id}`,
-          );
-        }
-      },
-      prefill: {
-        name: user?.fullname,
-        email: user?.email,
-        contact: user?.contact,
-      },
-      theme: {
-        color: "#F37254",
-      },
-    };
+    try {
+      const order = await handleCreateCartOrder();
+      if (!order || !order.id) {
+        console.error("Order creation returned invalid data");
+        return;
+      }
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_TmozXqWeq3uDHI",
+        amount: order.amount, // Amount in paise
+        currency: order.currency,
+        name: "SNITCH",
+        description: "Order Checkout",
+        order_id: order.id, // Generate order_id on server
+        handler: async (response) => {
+          const isValid = await handleVerifyCartOrder(response);
+          if (isValid) {
+            navigate(
+              `/home/cart/order-success?order_id=${response.razorpay_order_id}`,
+            );
+          }
+        },
+        prefill: {
+          name: user?.fullname,
+          email: user?.email,
+          contact: user?.contact,
+        },
+        theme: {
+          color: "#111827",
+        },
+      };
 
-    const razorpayInstance = new Razorpay(options);
-    razorpayInstance.open();
+      const razorpayInstance = new Razorpay(options);
+      razorpayInstance.open();
+    } catch (err) {
+      console.error("Checkout Error:", err);
+    }
   };
 
   // Total quantity of all cart items
@@ -318,6 +325,7 @@ const Cart = () => {
                           {/* Quantity */}
                           <div className="flex items-center rounded-lg bg-gray-100 p-1">
                             <button
+                              disabled={quantity <= 1}
                               onClick={() =>
                                 handleDecrementCartItem({
                                   productId: product?._id,
@@ -326,7 +334,7 @@ const Cart = () => {
                               }
                               type="button"
                               aria-label="Decrease quantity"
-                              className="flex h-8 w-8 items-center justify-center rounded transition hover:bg-white"
+                              className="flex h-8 w-8 items-center justify-center rounded transition hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               <Minus size={16} />
                             </button>

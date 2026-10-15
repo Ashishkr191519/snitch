@@ -2,12 +2,14 @@ import productModel from "../models/product.model.js";
 import { uploadFile } from "../services/storage.service.js";
 
 export const createProduct = async (req, res) => {
-  let { title, description, priceAmount, priceCurrancy,category } = req.body;
+  let { title, description, priceAmount, priceCurrancy, priceCurrency, currency, category } = req.body;
   const seller = req.user;
+  const finalCurrency = priceCurrency || priceCurrancy || currency || "INR";
 
   try {
+    const files = req.files || [];
     const images = await Promise.all(
-      req.files.map(async (file) => {
+      files.map(async (file) => {
         const result = await uploadFile({
           buffer: file.buffer,
           fileName: file.originalname,
@@ -25,7 +27,7 @@ export const createProduct = async (req, res) => {
       category,
       price: {
         amount: priceAmount,
-        currency: priceCurrancy || "INR",
+        currency: finalCurrency,
       },
       images,
       seller: seller._id,
@@ -38,29 +40,43 @@ export const createProduct = async (req, res) => {
     console.error("Create Product Error:", error);
     return res.status(500).json({
       message: "Error uploading new product",
-
       error: error.message,
     });
   }
 };
 export const getSellerProducts = async (req, res) => {
-  const seller = req.user;
+  try {
+    const seller = req.user;
+    const products = await productModel.find({ seller: seller._id });
 
-  const products = await productModel.find({ seller: seller._id });
-
-  res.status(200).json({
-    message: "Product Fetched Successfully",
-    success: true,
-    products,
-  });
+    return res.status(200).json({
+      message: "Product Fetched Successfully",
+      success: true,
+      products,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to fetch seller products",
+      success: false,
+      error: error.message,
+    });
+  }
 };
 export const getAllProduct = async (req, res) => {
-  const products = await productModel.find();
-  return res.status(200).json({
-    message: "Product fetched successfully",
-    success: true,
-    products,
-  });
+  try {
+    const products = await productModel.find();
+    return res.status(200).json({
+      message: "Product fetched successfully",
+      success: true,
+      products,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to fetch products",
+      success: false,
+      error: error.message,
+    });
+  }
 };
 export const sellerSpecificProductDetails = async (req, res) => {
   try {

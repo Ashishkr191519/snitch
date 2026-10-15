@@ -142,6 +142,15 @@ export const useCart = () => {
       razorpay_payment_id,
       razorpay_signature,
     });
+    if (data?.success) {
+      dispatch(
+        setCart({
+          items: [],
+          totalPrice: 0,
+          currency: "INR",
+        }),
+      );
+    }
     return data.success;
   };
 

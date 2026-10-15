@@ -35,8 +35,8 @@ const SellerDashboard = () => {
     handleGetSellerProduct();
   }, []);
 
-  const filteredProducts = sellerProducts.filter((product) =>
-    product.title.toLowerCase().includes(search.toLowerCase()),
+  const filteredProducts = (sellerProducts || []).filter((product) =>
+    (product?.title || "").toLowerCase().includes(search.toLowerCase()),
   );
 
   const formatDate = (date) => {

@@ -12,11 +12,37 @@ export const registerUser = async (req, res) => {
     });
     if (isExisitingUser) {
       if (isExisitingUser.email === email && !isExisitingUser.isVerified) {
-        return res.status(403).json({
-          message: "Email already registered but not verified",
+        const emailVerificationToken = jwt.sign(
+          { email: isExisitingUser.email },
+          ConfigDB.JWT_SECRET,
+          { expiresIn: "1h" },
+        );
+        const verificationLink = `http://localhost:3000/api/auth/verify-email?token=${emailVerificationToken}`;
 
-          success: false,
-          err: "email not verified",
+        await sendEmail({
+          to: email,
+          subject: " Snitch - Verify your email ",
+          html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; background-color: #f8f9fa;">
+          <div style="background-color: #111827; padding: 25px; text-align: center;">
+            <h1 style="color: white; margin: 0;">Snitch</h1>
+          </div>
+          <div style="background-color: white; padding: 30px;">
+            <h2 style="color: #111827;">Hi ${isExisitingUser.fullname || fullname},</h2>
+            <p style="color: #4b5563; font-size: 16px; line-height: 1.6;">
+              Please verify your email address to activate your Snitch account.
+            </p>
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${verificationLink}" style="background-color: #111827; color: white; padding: 12px 25px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Verify Email</a>
+            </div>
+            <p style="color: #6b7280; font-size: 14px;">This verification link will expire in 1 hour.</p>
+          </div>
+        </div>`,
+        });
+
+        return res.status(200).json({
+          message: "Email already registered but not verified. A new verification link has been sent.",
+          success: true,
         });
       }
       if (isExisitingUser.email === email) {
@@ -138,109 +164,123 @@ export const registerUser = async (req, res) => {
   }
 };
 export const verifyEmail = async (req, res) => {
-  const { token } = req.query;
-  const decoded = jwt.verify(token, ConfigDB.JWT_SECRET);
-  const user = await userModel.findOne({ email: decoded.email });
-  if (!user) {
-    return res.status(404).json({
-      message: "User not found",
-      success: false,
-      err: "user not found",
-    });
-  }
-  user.isVerified = true;
-  await user.save();
-  const htmlContent = `
-  <div style="
-    font-family: Arial, sans-serif;
-    max-width: 600px;
-    margin: 40px auto;
-    padding: 40px 30px;
-    background-color: #f8f9fa;
-    text-align: center;
-  ">
-
+  try {
+    const { token } = req.query;
+    if (!token) {
+      return res.status(400).send("Verification token is missing.");
+    }
+    const decoded = jwt.verify(token, ConfigDB.JWT_SECRET);
+    const user = await userModel.findOne({ email: decoded.email });
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+        success: false,
+        err: "user not found",
+      });
+    }
+    user.isVerified = true;
+    await user.save();
+    const htmlContent = `
     <div style="
-      background-color: #111827;
-      padding: 25px;
-      border-radius: 10px 10px 0 0;
-    ">
-      <h1 style="
-        color: white;
-        margin: 0;
-        font-size: 28px;
-      ">
-        Snitch
-      </h1>
-    </div>
-
-    <div style="
-      background-color: white;
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
       padding: 40px 30px;
-      border-radius: 0 0 10px 10px;
+      background-color: #f8f9fa;
+      text-align: center;
     ">
 
       <div style="
-        font-size: 50px;
-        margin-bottom: 15px;
+        background-color: #111827;
+        padding: 25px;
+        border-radius: 10px 10px 0 0;
       ">
-        ✓
+        <h1 style="
+          color: white;
+          margin: 0;
+          font-size: 28px;
+        ">
+          Snitch
+        </h1>
       </div>
 
-      <h2 style="
-        color: #111827;
-        margin-bottom: 15px;
+      <div style="
+        background-color: white;
+        padding: 40px 30px;
+        border-radius: 0 0 10px 10px;
       ">
-        Email Verified Successfully!
-      </h2>
+
+        <div style="
+          font-size: 50px;
+          margin-bottom: 15px;
+        ">
+          ✓
+        </div>
+
+        <h2 style="
+          color: #111827;
+          margin-bottom: 15px;
+        ">
+          Email Verified Successfully!
+        </h2>
+
+        <p style="
+          color: #4b5563;
+          font-size: 16px;
+          line-height: 1.6;
+        ">
+          Your email address has been successfully verified.
+          Your Snitch account is now ready to use.
+        </p>
+
+        <a
+          href="http://localhost:5173/auth/login"
+          style="
+            display: inline-block;
+            margin-top: 20px;
+            padding: 13px 28px;
+            background-color: #111827;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+          "
+        >
+          Continue to Login
+        </a>
+
+        <p style="
+          margin-top: 25px;
+          color: #9ca3af;
+          font-size: 13px;
+        ">
+          Welcome to Snitch. Happy Shopping!
+        </p>
+
+      </div>
 
       <p style="
-        color: #4b5563;
-        font-size: 16px;
-        line-height: 1.6;
-      ">
-        Your email address has been successfully verified.
-        Your Snitch account is now ready to use.
-      </p>
-
-      <a
-        href="http://localhost:5173/"
-        style="
-          display: inline-block;
-          margin-top: 20px;
-          padding: 13px 28px;
-          background-color: #111827;
-          color: white;
-          text-decoration: none;
-          border-radius: 6px;
-          font-size: 15px;
-          font-weight: bold;
-        "
-      >
-        Continue to Snitch
-      </a>
-
-      <p style="
-        margin-top: 25px;
         color: #9ca3af;
-        font-size: 13px;
+        font-size: 12px;
+        margin-top: 20px;
       ">
-        Welcome to Snitch. Happy Shopping!
+        © 2026 Snitch. All rights reserved.
       </p>
 
     </div>
-
-    <p style="
-      color: #9ca3af;
-      font-size: 12px;
-      margin-top: 20px;
-    ">
-      © 2026 Snitch. All rights reserved.
-    </p>
-
-  </div>
-`;
-  res.send(htmlContent);
+  `;
+    return res.send(htmlContent);
+  } catch (error) {
+    console.error("Email verification error:", error);
+    return res.status(400).send(`
+      <div style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
+        <h2>Verification Link Expired or Invalid</h2>
+        <p style="color: #666;">The verification token is invalid or has expired.</p>
+        <a href="http://localhost:5173/auth/login" style="display: inline-block; margin-top: 20px; padding: 10px 20px; background-color: #111827; color: white; text-decoration: none; border-radius: 5px;">Go to Login</a>
+      </div>
+    `);
+  }
 };
 export const loginUser = async (req, res) => {
   const { email, password } = req.body;
@@ -275,7 +315,12 @@ export const loginUser = async (req, res) => {
       expiresIn: "7d",
     });
 
-    res.cookie("token", token);
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
     return res.status(200).json({
       message: "Login successful",
       success: true,
@@ -295,39 +340,55 @@ export const loginUser = async (req, res) => {
   }
 };
 export const googleCallback = async (req, res) => {
-  let { id, displayName, emails, photos } = req.user;
+  try {
+    let { id, displayName, emails, photos } = req.user || {};
 
-  const email = emails[0].value;
-  const profile_pic = photos[0].value;
+    const email = emails?.[0]?.value;
+    if (!email) {
+      return res.redirect("http://localhost:5173/auth/login?error=no_email");
+    }
 
-  let user = await userModel.findOne({ email });
+    let user = await userModel.findOne({ email });
 
-  if (!user) {
-    user = await userModel.create({
-      email,
-      googleId: id,
-      fullname: displayName,
-      isVerified: true,
+    if (!user) {
+      user = await userModel.create({
+        email,
+        googleId: id,
+        fullname: displayName || "User",
+        isVerified: true,
+      });
+    } else if (!user.googleId) {
+      user.googleId = id;
+      user.isVerified = true;
+      await user.save();
+    }
+
+    const token = jwt.sign(
+      {
+        id: user._id,
+      },
+      ConfigDB.JWT_SECRET,
+      {
+        expiresIn: "7d",
+      },
+    );
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
+
+    if (user.role === "seller") {
+      return res.redirect("http://localhost:5173/seller/dashboard");
+    }
+
+    return res.redirect("http://localhost:5173/home");
+  } catch (error) {
+    console.error("Google Callback Error:", error);
+    return res.redirect("http://localhost:5173/auth/login?error=oauth_failed");
   }
-
-  const token = jwt.sign(
-    {
-      id: user._id,
-    },
-    ConfigDB.JWT_SECRET,
-    {
-      expiresIn: "7d",
-    },
-  );
-
-  res.cookie("token", token);
-
-  if (user.role === "seller") {
-    return res.redirect("http://localhost:5173/seller/dashboard");
-  }
-
-  return res.redirect("http://localhost:5173/home");
 };
 export const getMe = async (req, res) => {
   const userId = req.user.id;
@@ -346,3 +407,16 @@ export const getMe = async (req, res) => {
     user,
   });
 };
+
+export const logoutUser = async (req, res) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+  });
+  return res.status(200).json({
+    message: "Logged out successfully",
+    success: true,
+  });
+};
+

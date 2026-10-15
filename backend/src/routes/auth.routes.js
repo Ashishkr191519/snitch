@@ -5,6 +5,7 @@ import {
   loginUser,
   registerUser,
   verifyEmail,
+  logoutUser,
 } from "../controllers/auth.controller.js";
 import { registerValidator } from "../validator/auth.validator.js";
 import passport from "passport";
@@ -28,5 +29,6 @@ authRouter.post("/register", registerValidator, registerUser);
 authRouter.get("/verify-email", verifyEmail);
 authRouter.post("/login", loginUser);
 authRouter.get("/getMe", authenticateUser, getMe);
+authRouter.post("/logout", logoutUser);
 
 export default authRouter;

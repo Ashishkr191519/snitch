@@ -39,7 +39,7 @@ export const authenticateSeller = async (req, res, next) => {
 
   if (!token) {
     return res.status(401).json({
-      message: "Unauthorize",
+      message: "Unauthorized",
     });
   }
   try {
@@ -47,12 +47,12 @@ export const authenticateSeller = async (req, res, next) => {
     const user = await userModel.findById(decode.id);
     if (!user) {
       return res.status(401).json({
-        message: "Unauthorize",
+        message: "Unauthorized",
       });
     }
     if (user.role !== "seller") {
       return res.status(403).json({
-        message: "forbidden",
+        message: "Forbidden",
       });
     }
     req.user = user;
@@ -60,7 +60,7 @@ export const authenticateSeller = async (req, res, next) => {
   } catch (error) {
     console.log(error);
     return res.status(401).json({
-      message: "Unauthorize",
+      message: "Unauthorized",
     });
   }
 };

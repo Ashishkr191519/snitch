@@ -5,13 +5,21 @@ import { setAllProducts } from "../state/allProductSlice"
 
 
 export const useAllProduct = () => {
-    const dispatch = useDispatch()
-    const getAllBuyerProducts = async (req,res) => {
-        const data = await getAllProducts()
-        dispatch(setAllProducts(data.products))
-    }
+    const dispatch = useDispatch();
+    const getAllBuyerProducts = async () => {
+        try {
+            const data = await getAllProducts();
+            if (data?.products) {
+                dispatch(setAllProducts(data.products));
+            }
+            return data?.products || [];
+        } catch (error) {
+            console.error("Failed to fetch products:", error);
+            return [];
+        }
+    };
 
     return {
-        getAllBuyerProducts
-    }
-}
+        getAllBuyerProducts,
+    };
+};

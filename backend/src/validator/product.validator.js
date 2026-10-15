@@ -43,6 +43,11 @@ export const createProductValidator = [
     .isFloat({ gt: 0 })
     .withMessage("Product price must be a valid positive number"),
 
+  body("priceCurrency")
+    .optional()
+    .isIn(["USD", "INR", "EUR"])
+    .withMessage("Currency must be USD, INR or EUR"),
+
   body("priceCurrancy")
     .optional()
     .isIn(["USD", "INR", "EUR"])

@@ -34,10 +34,20 @@ export const getCartDetails = async (userId) => {
           price: {
             $multiply: [
               "$items.quantity",
-              "$items.product.variants.price.amount",
+              {
+                $ifNull: [
+                  "$items.product.variants.price.amount",
+                  { $ifNull: ["$items.price.amount", "$items.product.price.amount"] },
+                ],
+              },
             ],
           },
-          currency: "$items.product.variants.price.currency",
+          currency: {
+            $ifNull: [
+              "$items.product.variants.price.currency",
+              { $ifNull: ["$items.price.currency", { $ifNull: ["$items.product.price.currency", "INR"] }] },
+            ],
+          },
         },
       },
     },

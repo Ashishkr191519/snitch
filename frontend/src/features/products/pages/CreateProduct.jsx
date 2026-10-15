@@ -106,6 +106,7 @@ const CreateProduct = () => {
 
     formData.append("priceAmount", data.price.amount);
     formData.append("priceCurrency", data.price.currency);
+    formData.append("priceCurrancy", data.price.currency);
 
     images.forEach((image) => {
       formData.append("images", image.file);

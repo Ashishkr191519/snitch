@@ -7,11 +7,12 @@ import { Heart, ShoppingBag, Package } from "lucide-react";
 import Navbar from "../components/Navbar";
 import { useAllProduct } from "../hook/useAllProduct";
 import { useWishlist } from "../../wishlist/hooks/useWishlist";
+import { useCart } from "../../cart/hook/useCart";
 
 const WomenProducts = () => {
   const { getAllBuyerProducts } = useAllProduct();
-
   const { handleAddToWishlist, handleDeleteWishList } = useWishlist();
+  const { handleAddToCart } = useCart();
 
   const navigate = useNavigate();
 
@@ -82,17 +83,8 @@ const WomenProducts = () => {
 
   // Add to cart
   const handleQuickAdd = async (product) => {
-    /*
-      Product ke multiple variants ho sakte hain.
-      Isliye stock available hone par pehla in-stock variant select kar rahe hain.
-
-      Existing cart hook/API ko yahan connect karna hai.
-      Neeche exact integration cart hook ke naam aur signature
-      confirm hone ke baad final hogi.
-    */
-
     const availableVariant = product.variants?.find(
-      (variant) => variant.stock > 0,
+      (variant) => Number(variant.stock || 0) > 0,
     );
 
     if (!availableVariant) {
@@ -100,14 +92,19 @@ const WomenProducts = () => {
       return;
     }
 
-    // Variant details available hain.
-    // Cart hook integration ke liye variant ID use hogi.
-    console.log("Product ID:", product._id);
-    console.log("Variant ID:", availableVariant._id);
-
-    showToast(
-      `Select a size/variant for ${product.title} before adding to bag`,
-    );
+    try {
+      setAddingProductId(product._id);
+      await handleAddToCart({
+        productId: product._id,
+        variantId: availableVariant._id,
+        quantity: 1,
+      });
+      showToast(`Added ${product.title} to your bag`);
+    } catch (err) {
+      showToast("Failed to add to bag. Please try again.");
+    } finally {
+      setAddingProductId(null);
+    }
   };
 
   // Men products only
@@ -164,10 +161,24 @@ const WomenProducts = () => {
   }, [menProducts, activeFilter, sortBy]);
 
   return (
-    <>
-      <Navbar />
+    <div className="w-full min-h-screen bg-[#F9F9F9] text-[#1A1C1C] antialiased font-sans">
+      {/* ===================================================== */}
+      {/* NAVBAR */}
+      {/* ===================================================== */}
+      <header className="fixed top-0 left-0 right-0 z-50">
+        {/* Announcement */}
+        <div className="w-full bg-black text-white py-1 px-4 flex items-center justify-center">
+          <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-center">
+            Complimentary Express Shipping on Orders Over ₹1,999 • Discover the
+            New Collection
+          </p>
+        </div>
 
-      <main className="min-h-screen bg-[#F9F9F9] pt-14 text-[#1A1C1C]">
+        {/* Main Navbar */}
+        <Navbar wishlist={wishlist} />
+      </header>
+
+      <main className="w-full pt-[88px] text-[#1A1C1C]">
         {/* Collection Header */}
         <section className="px-4 pb-6 pt-8 md:px-12 md:pt-10">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -434,7 +445,7 @@ const WomenProducts = () => {
           {toast}
         </div>
       )}
-    </>
+    </div>
   );
 };
 

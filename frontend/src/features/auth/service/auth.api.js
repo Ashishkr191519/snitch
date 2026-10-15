@@ -16,5 +16,10 @@ export const loginUser = async (credential) => {
 };
 export const getMeUser = async () => {
   const response = await authApiInstance.get("/getMe");
-  return response.data
-}
+  return response.data;
+};
+
+export const logoutUser = async () => {
+  const response = await authApiInstance.post("/logout");
+  return response.data;
+};

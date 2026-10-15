@@ -8,46 +8,68 @@ import { validatePaymentVerification } from "razorpay/dist/utils/razorpay-utils.
 import { ConfigDB } from "../config/config.js";
 
 export const addToCart = async (req, res) => {
-  const { productId, variantId } = req.params;
-  const { quantity = 1 } = req.body;
+  try {
+    const { productId, variantId } = req.params;
+    const { quantity = 1 } = req.body;
 
-  const userId = req.user._id;
+    const userId = req.user._id;
 
-  const product = await productModel.findOne({
-    _id: productId,
-    "variants._id": variantId,
-  });
-
-  if (!product) {
-    return res.status(404).json({
-      success: false,
-      message: "Product or variant not found",
+    const product = await productModel.findOne({
+      _id: productId,
+      "variants._id": variantId,
     });
-  }
 
-  const variant = product.variants.id(variantId);
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product or variant not found",
+      });
+    }
 
-  if (!variant) {
-    return res.status(404).json({
-      success: false,
-      message: "Variant not found",
-    });
-  }
+    const variant = product.variants.id(variantId);
 
-  if (variant.stock < quantity) {
-    return res.status(400).json({
-      success: false,
-      message: "Insufficient stock",
-    });
-  }
+    if (!variant) {
+      return res.status(404).json({
+        success: false,
+        message: "Variant not found",
+      });
+    }
 
-  let cart = await cartModel.findOne({ user: userId });
+    if (variant.stock < quantity) {
+      return res.status(400).json({
+        success: false,
+        message: "Insufficient stock",
+      });
+    }
 
-  if (!cart) {
-    cart = await cartModel.create({
-      user: userId,
-      items: [
-        {
+    let cart = await cartModel.findOne({ user: userId });
+
+    if (!cart) {
+      cart = await cartModel.create({
+        user: userId,
+        items: [
+          {
+            product: productId,
+            variants: variantId,
+            quantity,
+            price: {
+              amount: variant.price?.amount ?? product.price.amount,
+              currency: product.price.currency,
+            },
+          },
+        ],
+      });
+    } else {
+      const existingItem = cart.items.find(
+        (item) =>
+          item.product.toString() === productId &&
+          item.variants?.toString() === variantId,
+      );
+
+      if (existingItem) {
+        existingItem.quantity += quantity;
+      } else {
+        cart.items.push({
           product: productId,
           variants: variantId,
           quantity,
@@ -55,40 +77,25 @@ export const addToCart = async (req, res) => {
             amount: variant.price?.amount ?? product.price.amount,
             currency: product.price.currency,
           },
-        },
-      ],
-    });
-  } else {
-    // IMPORTANT:
-    // Product + Variant dono match hone chahiye
-    const existingItem = cart.items.find(
-      (item) =>
-        item.product.toString() === productId &&
-        item.variants.toString() === variantId,
-    );
+        });
+      }
 
-    if (existingItem) {
-      existingItem.quantity += quantity;
-    } else {
-      cart.items.push({
-        product: productId,
-        variants: variantId,
-        quantity,
-        price: {
-          amount: variant.price?.amount ?? product.price.amount,
-          currency: product.price.currency,
-        },
-      });
+      await cart.save();
     }
 
-    await cart.save();
+    return res.status(200).json({
+      success: true,
+      message: "Product added to cart",
+      cart,
+    });
+  } catch (error) {
+    console.error("Add to cart error:", error);
+    return res.status(500).json({
+      message: "Internal server error",
+      success: false,
+      error: error.message,
+    });
   }
-
-  return res.status(200).json({
-    success: true,
-    message: "Product added to cart",
-    cart,
-  });
 };
 export const getCart = async (req, res) => {
   try {
@@ -96,13 +103,11 @@ export const getCart = async (req, res) => {
 
     let cart = await getCartDetails(user._id);
 
-    // getCartDetails khaali tab deta hai jab cart document hai hi nahi,
-    // ya uske items khaali hain ($unwind document ko hata deta hai)
     if (!cart) {
       let existing = await cartModel.findOne({ user: user._id });
 
       if (!existing) {
-        existing = await cartModel.create({ user: user._id });
+        existing = await cartModel.create({ user: user._id, items: [] });
       }
 
       cart = {
@@ -124,104 +129,140 @@ export const getCart = async (req, res) => {
     return res.status(500).json({
       message: "Internal server error",
       success: false,
+      error: error.message,
     });
   }
 };
 export const incrementQuantity = async (req, res) => {
-  const { productId, variantId } = req.params;
+  try {
+    const { productId, variantId } = req.params;
 
-  const product = await productModel.findOne({
-    _id: productId,
-    "variants._id": variantId,
-  });
+    const product = await productModel.findOne({
+      _id: productId,
+      "variants._id": variantId,
+    });
 
-  if (!product) {
-    return res.status(400).json({
-      message: "Product Not Found",
-      success: false,
-    });
-  }
-  const cart = await cartModel.findOne({ user: req.user._id });
-  if (!cart) {
-    return res.status(400).json({
-      message: "Cart Not Found",
-      success: false,
-    });
-  }
-  const itemQuantityInCart =
-    cart.items.find(
+    if (!product) {
+      return res.status(404).json({
+        message: "Product or variant not found",
+        success: false,
+      });
+    }
+    const cart = await cartModel.findOne({ user: req.user._id });
+    if (!cart) {
+      return res.status(404).json({
+        message: "Cart not found",
+        success: false,
+      });
+    }
+    const cartItem = cart.items.find(
       (item) =>
         item.product.toString() === productId &&
         item.variants?.toString() === variantId,
-    ).quantity || 0;
-  const stock = await stockOfVariant(productId, variantId);
+    );
 
-  if (itemQuantityInCart + 1 > stock) {
-    return res.status(400).json({
-      message: "There is not Enough product in stock",
+    if (!cartItem) {
+      return res.status(404).json({
+        message: "Item not found in cart",
+        success: false,
+      });
+    }
+
+    const itemQuantityInCart = cartItem.quantity || 0;
+    const stock = await stockOfVariant(productId, variantId);
+
+    if (itemQuantityInCart + 1 > stock) {
+      return res.status(400).json({
+        message: "There is not enough product in stock",
+        success: false,
+      });
+    }
+    await cartModel.findOneAndUpdate(
+      {
+        user: req.user._id,
+        "items.product": productId,
+        "items.variants": variantId,
+      },
+      { $inc: { "items.$.quantity": 1 } },
+      { new: true },
+    );
+    return res.status(200).json({
+      message: "Cart item increased successfully",
+      success: true,
+    });
+  } catch (error) {
+    console.error("Increment quantity error:", error);
+    return res.status(500).json({
+      message: "Failed to increment cart quantity",
       success: false,
+      error: error.message,
     });
   }
-  await cartModel.findOneAndUpdate(
-    {
-      user: req.user._id,
-      "items.product": productId,
-      "items.variants": variantId,
-    },
-    { $inc: { "items.$.quantity": 1 } },
-    { new: true },
-  );
-  return res.status(200).json({
-    message: "Cart Item increased successfully",
-  });
 };
 export const decrementQuantity = async (req, res) => {
-  const { productId, variantId } = req.params;
+  try {
+    const { productId, variantId } = req.params;
 
-  const product = await productModel.findOne({
-    _id: productId,
-    "variants._id": variantId,
-  });
+    const product = await productModel.findOne({
+      _id: productId,
+      "variants._id": variantId,
+    });
 
-  if (!product) {
-    return res.status(400).json({
-      message: "Product Not Found",
-      success: false,
-    });
-  }
-  const cart = await cartModel.findOne({ user: req.user._id });
-  if (!cart) {
-    return res.status(400).json({
-      message: "Cart Not Found",
-      success: false,
-    });
-  }
-  const itemQuantityInCart =
-    cart.items.find(
+    if (!product) {
+      return res.status(404).json({
+        message: "Product or variant not found",
+        success: false,
+      });
+    }
+    const cart = await cartModel.findOne({ user: req.user._id });
+    if (!cart) {
+      return res.status(404).json({
+        message: "Cart not found",
+        success: false,
+      });
+    }
+    const cartItem = cart.items.find(
       (item) =>
         item.product.toString() === productId &&
         item.variants?.toString() === variantId,
-    ).quantity || 0;
-  const stock = await stockOfVariant(productId, variantId);
+    );
 
-  if (itemQuantityInCart <= 1) {
-    return res.status(400).json({
-      message: "There is no product in Cart",
+    if (!cartItem) {
+      return res.status(404).json({
+        message: "Item not found in cart",
+        success: false,
+      });
+    }
+
+    const itemQuantityInCart = cartItem.quantity || 0;
+
+    if (itemQuantityInCart <= 1) {
+      return res.status(400).json({
+        message: "Quantity cannot be reduced below 1",
+        success: false,
+      });
+    }
+    await cartModel.findOneAndUpdate(
+      {
+        user: req.user._id,
+        "items.product": productId,
+        "items.variants": variantId,
+      },
+      { $inc: { "items.$.quantity": -1 } },
+      { new: true },
+    );
+    return res.status(200).json({
+      message: "Cart item decreased successfully",
+      success: true,
+    });
+  } catch (error) {
+    console.error("Decrement quantity error:", error);
+    return res.status(500).json({
+      message: "Failed to decrement cart quantity",
       success: false,
+      error: error.message,
     });
   }
-  await cartModel.findOneAndUpdate(
-    {
-      user: req.user._id,
-      "items.product": productId,
-      "items.variants": variantId,
-    },
-    { $inc: { "items.$.quantity": -1 } },
-    { new: true },
-  );
-  return res.status(200).json({
-    message: "Cart Item decresed successfully",
-  });
 };
 export const removeItem = async (req, res) => {
   try {
@@ -258,89 +299,131 @@ export const removeItem = async (req, res) => {
   }
 };
 export const createCartOrder = async (req, res) => {
-  const user = req.user;
+  try {
+    const user = req.user;
 
-  const cart = await getCartDetails(user._id);
+    const cart = await getCartDetails(user._id);
 
-  if (!cart) {
-    return res.status(400).json({
-      message: "Cart is Empty",
-      success: false,
-    });
-  }
+    if (!cart || !cart.items || cart.items.length === 0) {
+      return res.status(400).json({
+        message: "Cart is Empty",
+        success: false,
+      });
+    }
 
-  const order = await createOrders({
-    amount: cart.totalPrice,
-    currency: cart.currency,
-  });
-
-  const payment = await paymentModel.create({
-    user: req.user._id,
-    razorpay: {
-      orderId: order.id,
-    },
-    price: {
+    const order = await createOrders({
       amount: cart.totalPrice,
       currency: cart.currency,
-    },
-    orderItems: cart.items.map((item) => ({
-      title: item.product.title,
-      productId: item.product._id,
-      variantId: item.variants._id,
-      quantity: item.quantity,
-      images: item.product.variants.images || item.product.images,
-      description: item.product.description,
-      price: {
-        amount: item.product.variants.price.amount || item.product.price.amount,
-        currency:
-          item.product.variants.price.currency || item.product.price.currency,
-      },
-    })),
-  });
+    });
 
-  return res.status(200).json({
-    message: "Order created Successfully",
-    success: true,
-    order,
-  });
+    const payment = await paymentModel.create({
+      user: req.user._id,
+      razorpay: {
+        orderId: order.id,
+      },
+      price: {
+        amount: cart.totalPrice,
+        currency: cart.currency,
+      },
+      orderItems: cart.items.map((item) => ({
+        title: item.product?.title || "Product",
+        productId: item.product?._id,
+        variantId: item.variants?._id || item.variants,
+        quantity: item.quantity,
+        images: item.product?.variants?.images || item.product?.images || [],
+        description: item.product?.description || "",
+        price: {
+          amount: item.product?.variants?.price?.amount || item.product?.price?.amount || 0,
+          currency:
+            item.product?.variants?.price?.currency || item.product?.price?.currency || "INR",
+        },
+      })),
+    });
+
+    return res.status(200).json({
+      message: "Order created Successfully",
+      success: true,
+      order,
+    });
+  } catch (error) {
+    console.error("Create cart order error:", error);
+    return res.status(500).json({
+      message: "Failed to create order",
+      success: false,
+      error: error.message,
+    });
+  }
 };
 export const verifyCartOrder = async (req, res) => {
-  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
-    req.body;
-  const payment = await paymentModel.findOne({
-    "razorpay.orderId": razorpay_order_id,
-    status: "pending",
-  });
-  if (!payment) {
-    return res.status(400).json({
-      message: "Payment not found",
+  try {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+      req.body;
+    const payment = await paymentModel.findOne({
+      "razorpay.orderId": razorpay_order_id,
+      status: "pending",
+    });
+    if (!payment) {
+      return res.status(400).json({
+        message: "Payment not found",
+        success: false,
+      });
+    }
+    const isPaymentValid = validatePaymentVerification(
+      {
+        order_id: razorpay_order_id,
+        payment_id: razorpay_payment_id,
+      },
+      razorpay_signature,
+      ConfigDB.RAZORPAY_KEY_SECRET,
+    );
+
+    if (!isPaymentValid) {
+      payment.status = "failed";
+      await payment.save();
+      return res.status(400).json({
+        message: "Payment verification failed",
+        success: false,
+      });
+    }
+
+    payment.status = "paid";
+    payment.razorpay.paymentId = razorpay_payment_id;
+    payment.razorpay.signature = razorpay_signature;
+    await payment.save();
+
+    // 1. Deduct stock for all ordered variant items
+    if (payment.orderItems && payment.orderItems.length > 0) {
+      for (const item of payment.orderItems) {
+        if (item.productId && item.variantId) {
+          await productModel.updateOne(
+            {
+              _id: item.productId,
+              "variants._id": item.variantId,
+            },
+            {
+              $inc: { "variants.$.stock": -Number(item.quantity || 1) },
+            },
+          );
+        }
+      }
+    }
+
+    // 2. Empty the user's cart in database
+    await cartModel.findOneAndUpdate(
+      { user: payment.user },
+      { $set: { items: [] } },
+    );
+
+    return res.status(200).json({
+      message: "Payment done and order placed successfully",
+      success: true,
+    });
+  } catch (error) {
+    console.error("Verify cart order error:", error);
+    return res.status(500).json({
+      message: "Payment verification error",
       success: false,
+      error: error.message,
     });
   }
-  const isPaymentValid = validatePaymentVerification(
-    {
-      order_id: razorpay_order_id,
-      payment_id: razorpay_payment_id,
-    },
-    razorpay_signature,
-    ConfigDB.RAZORPAY_KEY_SECRET,
-  );
-
-  if (!isPaymentValid) {
-    payment.status = "failed";
-    return res.status(400).json({
-      message: "Payment verification failed",
-      success: false,
-    });
-  }
-
-  payment.status = "paid";
-  ((payment.razorpay.paymentId = razorpay_payment_id),
-    (payment.razorpay.signature = razorpay_signature));
-
-  await payment.save();
-  return res.status(200).json({
-    message: "Payment done ",
-    success: true,
-  });
 };

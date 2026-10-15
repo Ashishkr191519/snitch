@@ -7,6 +7,7 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const cart = useSelector((state) => state.cart.items);
+  const user = useSelector((state) => state.auth.user);
 
   const [showSearch, setShowSearch] = useState(false);
   const [localQuery, setLocalQuery] = useState("");
@@ -202,7 +203,7 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
               <ShoppingBag size={19} strokeWidth={1.8} />
 
               <span className="absolute top-0 right-0 w-4 h-4 bg-black text-white text-[9px] rounded-full flex items-center justify-center">
-                {cart.length}
+                {cart?.length || 0}
               </span>
             </button>
 
@@ -210,7 +211,17 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
             <button
               type="button"
               aria-label="Profile"
-              className="hidden sm:flex ml-1 w-8 h-8 rounded-full bg-black text-white items-center justify-center hover:bg-emerald-700 transition-colors duration-300 no-underline"
+              title={user ? `${user.fullname || user.email} (${user.role})` : "Sign In"}
+              onClick={() => {
+                if (!user) {
+                  navigate("/auth/login");
+                } else if (user.role === "seller") {
+                  navigate("/seller/dashboard");
+                } else {
+                  navigate("/home");
+                }
+              }}
+              className="hidden sm:flex ml-1 w-8 h-8 rounded-full bg-black text-white items-center justify-center hover:bg-emerald-700 transition-colors duration-300 no-underline cursor-pointer"
             >
               <User size={16} strokeWidth={1.8} />
             </button>

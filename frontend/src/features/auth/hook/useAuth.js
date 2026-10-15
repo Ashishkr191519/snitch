@@ -1,5 +1,5 @@
 import { useDispatch } from "react-redux";
-import { getMeUser, loginUser, registerUser } from "../service/auth.api";
+import { getMeUser, loginUser, logoutUser, registerUser } from "../service/auth.api";
 import { setError, setLoading, setUser } from "../state/authSlice";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
@@ -33,7 +33,7 @@ export const useAuth = () => {
 
       const res = await registerUser(payload);
 
-      toast.success("Registration successful! Please verify your email.");
+      toast.success(res?.message || "Registration successful! Please verify your email.");
 
       reset();
       navigate("/auth/login");
@@ -76,15 +76,22 @@ export const useAuth = () => {
 
       return res;
     } catch (error) {
-      dispatch(
-        setError(error?.response?.data?.message || "Failed to get user"),
-      );
-
       dispatch(setUser(null));
     } finally {
       dispatch(setLoading(false));
     }
   };
+
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+      dispatch(setUser(null));
+      navigate("/auth/login");
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
+
   return {
     handleRegister,
     register,
@@ -99,5 +106,6 @@ export const useAuth = () => {
     handleLogin,
     navigate,
     handleGetMe,
+    handleLogout,
   };
 };

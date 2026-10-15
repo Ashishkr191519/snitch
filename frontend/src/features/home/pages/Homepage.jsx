@@ -23,10 +23,12 @@ import ProductCard from "../components/ProductCard";
 import { useNavigate } from "react-router";
 import Navbar from "../components/Navbar";
 import { useWishlist } from "../../wishlist/hooks/useWishlist";
+import { useCart } from "../../cart/hook/useCart";
 
 const Homepage = () => {
   const { getAllBuyerProducts } = useAllProduct();
   const { handleAddToWishlist, handleDeleteWishList } = useWishlist();
+  const { handleAddToCart } = useCart();
 
   const allProducts = useSelector((state) => state.allProducts.products);
 
@@ -75,8 +77,35 @@ const Homepage = () => {
 
   /* ================= QUICK ADD ================= */
 
-  const quickAdd = (product, size) => {
-    showToast(`Added ${product.title} (Size ${size}) to Bag`);
+  const quickAdd = async (product, size) => {
+    const variant =
+      product.variants?.find((v) => {
+        const attrs =
+          v.attributes instanceof Map
+            ? Object.fromEntries(v.attributes)
+            : v.attributes || {};
+        return (
+          Object.values(attrs).some(
+            (val) => String(val).toLowerCase() === String(size).toLowerCase(),
+          ) && Number(v.stock || 0) > 0
+        );
+      }) || product.variants?.find((v) => Number(v.stock || 0) > 0);
+
+    if (!variant) {
+      showToast(`${product.title} (Size ${size}) is out of stock`);
+      return;
+    }
+
+    try {
+      await handleAddToCart({
+        productId: product._id,
+        variantId: variant._id,
+        quantity: 1,
+      });
+      showToast(`Added ${product.title} (Size ${size}) to Bag`);
+    } catch (err) {
+      showToast("Unable to add item to bag. Please try again.");
+    }
   };
 
   /* ================= CATEGORIES ================= */

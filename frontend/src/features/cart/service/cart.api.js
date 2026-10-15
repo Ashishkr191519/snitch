@@ -7,6 +7,14 @@ const cartInstance = axios.create({
   withCredentials: true,
 });
 
+cartInstance.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 export const addItem = async ({ productId, variantId, quantity = 1 }) => {
   const response = await cartInstance.post(`/add/${productId}/${variantId}`, {
     quantity,

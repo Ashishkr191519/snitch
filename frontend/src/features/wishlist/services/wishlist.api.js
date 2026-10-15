@@ -8,6 +8,14 @@ const wishlistInstance = axios.create({
   withCredentials: true,
 });
 
+wishlistInstance.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 
 export const addToWishlist = async (productId) => {
     const response = await wishlistInstance.post(`/add/${productId}`)

@@ -7,6 +7,14 @@ const productApiInstance = axios.create({
   withCredentials: true,
 });
 
+productApiInstance.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 export const createProduct = async (formdata) => {
   const response = await productApiInstance.post("/", formdata);
   return response.data;

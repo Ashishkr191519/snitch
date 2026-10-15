@@ -330,6 +330,7 @@ export const loginUser = async (req, res) => {
     return res.status(200).json({
       message: "Login successful",
       success: true,
+      token,
       user: {
         id: user._id,
         fullname: user.fullname,
@@ -381,11 +382,8 @@ export const googleCallback = async (req, res) => {
 
     res.cookie("token", token, getCookieOptions());
 
-    if (user.role === "seller") {
-      return res.redirect(`${getClientUrl()}/seller/dashboard`);
-    }
-
-    return res.redirect(`${getClientUrl()}/home`);
+    const targetPath = user.role === "seller" ? "/seller/dashboard" : "/home";
+    return res.redirect(`${getClientUrl()}${targetPath}?token=${token}`);
   } catch (error) {
     console.error("Google Callback Error:", error);
     return res.redirect(`${getClientUrl()}/auth/login?error=oauth_failed`);

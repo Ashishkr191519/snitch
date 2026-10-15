@@ -19,10 +19,13 @@ authRouter.get(
 );
 authRouter.get(
   "/google/callback",
-  passport.authenticate("google", {
-    session: false,
-    failureRedirect: "http://localhost:5173/auth/login",
-  }),
+  (req, res, next) => {
+    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+    passport.authenticate("google", {
+      session: false,
+      failureRedirect: `${clientUrl}/auth/login?error=oauth_failed`,
+    })(req, res, next);
+  },
   googleCallback,
 );
 authRouter.post("/register", registerValidator, registerUser);

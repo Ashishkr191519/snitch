@@ -55,6 +55,9 @@ export const useAuth = () => {
       dispatch(setLoading(true));
       dispatch(setError(null));
       const res = await loginUser(data);
+      if (res?.token) {
+        localStorage.setItem("token", res.token);
+      }
       dispatch(setUser(res.user));
       return res;
     } catch (error) {
@@ -76,6 +79,7 @@ export const useAuth = () => {
 
       return res;
     } catch (error) {
+      localStorage.removeItem("token");
       dispatch(setUser(null));
     } finally {
       dispatch(setLoading(false));
@@ -85,10 +89,14 @@ export const useAuth = () => {
   const handleLogout = async () => {
     try {
       await logoutUser();
+      localStorage.removeItem("token");
       dispatch(setUser(null));
       navigate("/auth/login");
     } catch (error) {
       console.error("Logout error:", error);
+      localStorage.removeItem("token");
+      dispatch(setUser(null));
+      navigate("/auth/login");
     }
   };
 

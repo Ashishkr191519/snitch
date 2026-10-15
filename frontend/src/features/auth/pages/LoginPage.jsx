@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useForm } from "react-hook-form";
 import { useAuth } from "../hook/useAuth";
 import GooleButton from "../components/GooleButton";
+import { ArrowLeft, Lock } from "lucide-react";
 
 const Login = () => {
   const {
@@ -18,80 +19,82 @@ const Login = () => {
 
   return (
     <div className="min-h-screen w-full bg-[#f8f9fa] flex flex-col lg:flex-row">
-      {/* ================= LEFT SIDE ================= */}
-
-      <div className="relative w-full lg:w-[46%] min-h-[260px] sm:min-h-[340px] lg:min-h-screen overflow-hidden bg-black">
+      {/* ================= LEFT SIDE: BRAND HERO BANNER ================= */}
+      <div className="relative w-full lg:w-[46%] h-72 sm:h-80 md:h-96 lg:min-h-screen overflow-hidden bg-black shrink-0">
         <img
           src="/screen.png"
           alt="SNITCH fashion campaign"
-          className="absolute inset-0 h-full w-full object-cover object-center lg:object-top brightness-[0.92] contrast-[1.04]"
+          className="absolute inset-0 h-full w-full object-cover object-top brightness-[0.95] contrast-[1.03]"
         />
 
-        {/* Overlay */}
-        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-black/60 pointer-events-none" />
+        {/* Ambient Gradient Overlay (Keeps model face luminous and clear) */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
 
-        {/* Brand */}
-        <div className="relative z-10 flex flex-col items-start gap-1 p-6 sm:p-8 lg:p-12">
-          <span className="text-xl sm:text-2xl font-semibold uppercase tracking-[0.25em] text-white">
-            SNITCH
-          </span>
+        {/* Top Header: Brand & Back to Store */}
+        <div className="relative z-10 flex items-center justify-between p-4 sm:p-6 lg:p-10">
+          <div>
+            <span className="text-base sm:text-2xl font-bold uppercase tracking-[0.2em] text-white font-serif drop-shadow-md">
+              SNITCH
+            </span>
+            <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.25em] text-white/80 font-mono">
+              Authentic Menswear
+            </p>
+          </div>
 
-          <span className="text-[10px] uppercase tracking-[0.28em] text-white/80">
-            Authentic Menswear
-          </span>
+          <button
+            type="button"
+            onClick={() => navigate("/home")}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md text-white text-xs font-medium border border-white/15 transition cursor-pointer shadow-sm"
+          >
+            <ArrowLeft size={13} />
+            <span>Store</span>
+          </button>
         </div>
 
-        {/* Bottom Badge */}
-        <div className="relative z-10 mt-auto flex items-center justify-between p-6 sm:p-8 lg:absolute lg:bottom-0 lg:left-0 lg:right-0 lg:p-12">
-          <div className="flex items-center gap-2 rounded-lg bg-black/40 px-3.5 py-1.5 backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-white" />
-
+        {/* Bottom Badge (Desktop Only) */}
+        <div className="hidden lg:flex absolute bottom-0 left-0 right-0 z-10 items-center justify-between p-12">
+          <div className="flex items-center gap-2 rounded-lg bg-black/50 px-3.5 py-1.5 backdrop-blur-md border border-white/10">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             <span className="text-[10px] uppercase tracking-[0.2em] text-white">
               Curated Essentials / 2025
             </span>
           </div>
 
-          <span className="hidden text-[10px] tracking-widest text-white/60 sm:inline-block">
+          <span className="text-[10px] tracking-widest text-white/60 font-mono">
             AUTUMN · WINTER
           </span>
         </div>
       </div>
 
-      {/* ================= RIGHT SIDE ================= */}
-
-      <div className="flex w-full flex-1 items-center justify-center bg-white px-6 py-10 sm:px-10 lg:w-[54%] lg:px-16">
-        <div className="w-full max-w-120">
-          {/* Header */}
-
-          <header className="mb-8">
-            <div className="mb-2 flex items-center justify-between">
-              <h1 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
+      {/* ================= RIGHT SIDE: LOGIN FORM ================= */}
+      <div className="flex w-full flex-1 items-center justify-center bg-white px-4 py-8 sm:px-10 lg:w-[54%] lg:px-16">
+        <div className="w-full max-w-md">
+          {/* Form Header */}
+          <header className="mb-6 sm:mb-8">
+            <div className="mb-1 flex items-center justify-between">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
                 Welcome back
               </h1>
-
-              <span className="text-[11px] uppercase tracking-widest text-gray-500">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-gray-400">
                 EST. 2019
               </span>
             </div>
-
-            <p className="text-sm text-gray-500">
-              Login to continue shopping with SNITCH.
+            <p className="text-xs sm:text-sm text-gray-500">
+              Sign in to manage your orders and personalized style bag.
             </p>
           </header>
 
-          {/* ================= LOGIN FORM ================= */}
-
+          {/* Login Form */}
           <form
             onSubmit={handleSubmit(handleLogin)}
-            className="flex flex-col space-y-5"
+            className="flex flex-col space-y-4 sm:space-y-5"
             noValidate
           >
             {/* EMAIL */}
-
-            <div className="flex flex-col space-y-1.5">
+            <div className="flex flex-col space-y-1">
               <label
                 htmlFor="email"
-                className="text-[11px] font-medium uppercase tracking-wider text-gray-900"
+                className="text-[11px] font-bold uppercase tracking-wider text-gray-700 font-mono"
               >
                 Email Address
               </label>
@@ -100,31 +103,29 @@ const Login = () => {
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="Enter your email"
+                placeholder="name@example.com"
                 {...register("email", {
                   required: "Email is required",
-
                   pattern: {
                     value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                     message: "Please enter a valid email address",
                   },
                 })}
-                className={`h-12 w-full rounded-lg bg-gray-100 px-4 text-sm text-gray-900 outline-none placeholder:text-gray-400 transition-all duration-150 focus:bg-white focus:ring-1 ${
-                  errors.email ? "ring-1 ring-red-500" : "focus:ring-gray-300"
+                className={`h-11 sm:h-12 w-full rounded-xl bg-gray-50 border border-gray-200 px-3.5 sm:px-4 text-xs sm:text-sm text-gray-900 outline-none placeholder:text-gray-400 transition focus:bg-white focus:ring-2 focus:ring-black/10 focus:border-black ${
+                  errors.email ? "border-red-500 ring-1 ring-red-500" : ""
                 }`}
               />
 
               {errors.email && (
-                <p className="text-xs text-red-500">{errors.email.message}</p>
+                <p className="text-[11px] text-red-500 mt-0.5">{errors.email.message}</p>
               )}
             </div>
 
             {/* PASSWORD */}
-
-            <div className="flex flex-col space-y-1.5">
+            <div className="flex flex-col space-y-1">
               <label
                 htmlFor="password"
-                className="text-[11px] font-medium uppercase tracking-wider text-gray-900"
+                className="text-[11px] font-bold uppercase tracking-wider text-gray-700 font-mono"
               >
                 Password
               </label>
@@ -137,16 +138,13 @@ const Login = () => {
                   placeholder="Enter your password"
                   {...register("password", {
                     required: "Password is required",
-
                     minLength: {
                       value: 6,
                       message: "Password must be at least 6 characters",
                     },
                   })}
-                  className={`h-12 w-full rounded-lg bg-gray-100 pl-4 pr-14 text-sm text-gray-900 outline-none placeholder:text-gray-400 transition-all duration-150 focus:bg-white focus:ring-1 ${
-                    errors.password
-                      ? "ring-1 ring-red-500"
-                      : "focus:ring-gray-300"
+                  className={`h-11 sm:h-12 w-full rounded-xl bg-gray-50 border border-gray-200 pl-3.5 sm:pl-4 pr-12 text-xs sm:text-sm text-gray-900 outline-none placeholder:text-gray-400 transition focus:bg-white focus:ring-2 focus:ring-black/10 focus:border-black ${
+                    errors.password ? "border-red-500 ring-1 ring-red-500" : ""
                   }`}
                 />
 
@@ -154,114 +152,81 @@ const Login = () => {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label="Toggle password visibility"
-                  className="absolute right-3.5 p-1 text-xs text-gray-500 transition-colors hover:text-black"
+                  className="absolute right-3 p-1 text-xs font-semibold text-gray-500 hover:text-black cursor-pointer"
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
               </div>
 
               {errors.password && (
-                <p className="text-xs text-red-500">
+                <p className="text-[11px] text-red-500 mt-0.5">
                   {errors.password.message}
                 </p>
               )}
             </div>
 
-            {/* REMEMBER + FORGOT */}
-
-            <div className="flex items-center justify-between pt-1">
-              <label className="flex cursor-pointer select-none items-center gap-2.5">
+            {/* REMEMBER & FORGOT */}
+            <div className="flex items-center justify-between pt-0.5 text-xs sm:text-sm">
+              <label className="flex cursor-pointer select-none items-center gap-2 text-gray-600">
                 <input
                   type="checkbox"
                   {...register("rememberMe")}
-                  className="h-4 w-4 cursor-pointer accent-black"
+                  className="h-4 w-4 cursor-pointer accent-black rounded"
                 />
-
-                <span className="text-sm text-gray-500">Remember me</span>
+                <span>Remember me</span>
               </label>
 
               <Link
                 to="/forgot-password"
-                className="text-sm text-gray-900 underline-offset-4 transition-colors hover:underline"
+                className="text-xs font-medium text-black hover:underline underline-offset-4"
               >
                 Forgot Password?
               </Link>
             </div>
 
             {/* LOGIN BUTTON */}
-
             <div className="pt-2">
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-black text-sm font-medium tracking-wide text-white shadow-md transition-all duration-200 hover:bg-neutral-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-11 sm:h-12 w-full items-center justify-center gap-2 rounded-xl bg-black text-xs sm:text-sm font-bold tracking-wide text-white shadow-xs transition hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
-                <span>{isSubmitting ? "Logging in..." : "Login"}</span>
-
+                <span>{isSubmitting ? "Signing In..." : "Sign In"}</span>
                 {!isSubmitting && <span>→</span>}
               </button>
             </div>
           </form>
 
-          {/* ================= GOOGLE ================= */}
-
-          <div className="relative my-7 flex items-center justify-center">
+          {/* OR DIVIDER */}
+          <div className="relative my-6 flex items-center justify-center">
             <div className="absolute inset-0 flex items-center">
               <div className="h-[1px] w-full bg-gray-200" />
             </div>
-
-            <span className="relative bg-white px-4 text-xs uppercase tracking-wider text-gray-400">
+            <span className="relative bg-white px-3 text-[11px] uppercase tracking-wider text-gray-400 font-mono">
               or continue with
             </span>
           </div>
 
+          {/* GOOGLE AUTH BUTTON */}
           <GooleButton />
 
-          {/* ================= REGISTER ================= */}
-
-          <div className="mt-8 text-center">
-            <p className="text-sm text-gray-500">
+          {/* CREATE ACCOUNT LINK */}
+          <div className="mt-6 text-center">
+            <p className="text-xs sm:text-sm text-gray-500">
               Don't have an account?
               <Link
                 to="/auth/register"
-                className="ml-1 font-semibold text-gray-900 underline-offset-4 hover:underline"
+                className="ml-1 font-bold text-black underline-offset-4 hover:underline"
               >
                 Create Account
               </Link>
             </p>
           </div>
 
-          {/* ================= SECURITY ================= */}
-
-          <div className="mt-8 flex items-center justify-center gap-2 text-gray-500">
-            <span className="text-sm">🔒</span>
-
-            <span className="text-xs">
-              256-bit SSL Secure Checkout & Sign In
-            </span>
-          </div>
-
-          {/* ================= FOOTER ================= */}
-
-          <div className="mt-4 flex items-center justify-center gap-3 text-xs text-gray-400">
-            <Link to="/help" className="transition-colors hover:text-gray-900">
-              Need Help?
-            </Link>
-
-            <span>•</span>
-
-            <Link
-              to="/privacy"
-              className="transition-colors hover:text-gray-900"
-            >
-              Privacy Policy
-            </Link>
-
-            <span>•</span>
-
-            <Link to="/terms" className="transition-colors hover:text-gray-900">
-              Terms of Service
-            </Link>
+          {/* SECURITY ASSURANCE */}
+          <div className="mt-7 flex items-center justify-center gap-1.5 text-gray-400 text-[11px]">
+            <Lock size={12} className="text-gray-500" />
+            <span>256-bit SSL Encrypted & Authenticated</span>
           </div>
         </div>
       </div>

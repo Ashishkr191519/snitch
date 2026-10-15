@@ -1,12 +1,14 @@
 import React from "react";
 
 const GooleButton = () => {
+  const apiUrl = import.meta.env.VITE_API_URL || "";
+
   return (
     <div>
       <button
         type="button"
-        onClick={() => (window.location.href = "/api/auth/google")}
-        className="group flex h-12 w-full items-center justify-center gap-2.5 rounded-lg bg-gray-100 px-4 text-sm font-medium text-gray-900 transition-all duration-150 hover:bg-gray-200 hover:shadow-sm"
+        onClick={() => (window.location.href = `${apiUrl}/api/auth/google`)}
+        className="group flex h-11 sm:h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-gray-200 bg-gray-50 px-4 text-xs sm:text-sm font-semibold text-gray-800 transition hover:bg-gray-100 hover:border-gray-300"
       >
         {/* Google Icon */}
 

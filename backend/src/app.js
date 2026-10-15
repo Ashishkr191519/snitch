@@ -14,6 +14,7 @@ import productRouter from "./routes/product.routes.js";
 import cartRouter from "./routes/cart.routes.js";
 import wishlistRouter from "./routes/wishlist.routes.js";
 import { ConfigDB } from "./config/config.js";
+import { connectToDB } from "./config/db.js";
 
 const app = express();
 
@@ -99,7 +100,22 @@ app.use(morgan("dev"));
 app.use(express.json({ limit: "10mb" })); // Prevent large JSON payload attacks
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieParser());
-app.use(mongoSanitize()); // Sanitizes user-supplied data to prevent MongoDB Operator Injection
+// Express 5 compatible Mongo Operator Sanitizer (NoSQL injection prevention)
+app.use((req, res, next) => {
+  if (req.body) mongoSanitize.sanitize(req.body);
+  if (req.params) mongoSanitize.sanitize(req.params);
+  if (req.query) {
+    for (const key of Object.keys(req.query)) {
+      if (key.startsWith("$") || key.includes(".")) {
+        delete req.query[key];
+      } else if (typeof req.query[key] === "object" && req.query[key] !== null) {
+        mongoSanitize.sanitize(req.query[key]);
+      }
+    }
+  }
+  next();
+});
+
 app.use(passport.initialize());
 
 // Google OAuth Strategy
@@ -119,6 +135,20 @@ passport.use(
   )
 );
 
+// Ensure DB is connected for serverless invocations
+app.use(async (req, res, next) => {
+  try {
+    await connectToDB();
+    next();
+  } catch (error) {
+    console.error("Database connection error in request:", error.message);
+    return res.status(503).json({
+      success: false,
+      message: "Database connection temporarily unavailable",
+    });
+  }
+});
+
 // =========================================================
 // 6. API ROUTES
 // =========================================================
@@ -127,7 +157,17 @@ app.use("/api/products", productRouter);
 app.use("/api/cart", cartRouter);
 app.use("/api/wishlist", wishlistRouter);
 
-// Health Check Route (Render / Cloud monitoring ke liye)
+// Root route (for Vercel deployment verification)
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    service: "Snitch API",
+    status: "online",
+    environment: process.env.NODE_ENV || "development",
+  });
+});
+
+// Health Check Route (Vercel / Cloud monitoring ke liye)
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "healthy", timestamp: new Date().toISOString() });
 });

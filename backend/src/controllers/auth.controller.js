@@ -406,7 +406,6 @@ export const getMe = async (req, res) => {
     user,
   });
 };
-
 export const logoutUser = async (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,

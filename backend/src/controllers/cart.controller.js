@@ -104,16 +104,12 @@ export const addToCart = async (req, res) => {
 export const getCart = async (req, res) => {
   try {
     const user = req.user;
-
     let cart = await getCartDetails(user._id);
-
     if (!cart) {
       let existing = await cartModel.findOne({ user: user._id });
-
       if (!existing) {
         existing = await cartModel.create({ user: user._id, items: [] });
       }
-
       cart = {
         _id: existing._id,
         totalPrice: 0,
@@ -270,7 +266,6 @@ export const decrementQuantity = async (req, res) => {
     });
   }
 };
-
 export const removeItem = async (req, res) => {
   try {
     const { productId, variantId } = req.params;

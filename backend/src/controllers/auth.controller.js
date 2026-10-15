@@ -351,7 +351,7 @@ export const googleCallback = async (req, res) => {
 
     const email = emails?.[0]?.value;
     if (!email) {
-      return res.redirect("http://localhost:5173/auth/login?error=no_email");
+      return res.redirect(`${getClientUrl()}/auth/login?error=no_email`);
     }
 
     let user = await userModel.findOne({ email });

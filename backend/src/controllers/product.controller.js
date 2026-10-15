@@ -2,11 +2,36 @@ import productModel from "../models/product.model.js";
 import { uploadFile } from "../services/storage.service.js";
 
 export const createProduct = async (req, res) => {
-  let { title, description, priceAmount, priceCurrancy, priceCurrency, currency, category } = req.body;
+  let {
+    title,
+    description,
+    priceAmount,
+    priceCurrancy,
+    priceCurrency,
+    currency,
+    category,
+    size,
+    stock,
+  } = req.body;
   const seller = req.user;
   const finalCurrency = priceCurrency || priceCurrancy || currency || "INR";
 
   try {
+    // 1. Strict Variant Validation: Size & Stock are MANDATORY
+    if (!size || !size.trim()) {
+      return res.status(400).json({
+        message: "Size is mandatory! Every product must have at least one variant.",
+        success: false,
+      });
+    }
+
+    if (!stock || Number(stock) < 1) {
+      return res.status(400).json({
+        message: "Stock is mandatory and must be at least 1 unit.",
+        success: false,
+      });
+    }
+
     const files = req.files || [];
     const images = await Promise.all(
       files.map(async (file) => {
@@ -21,19 +46,34 @@ export const createProduct = async (req, res) => {
       }),
     );
 
+    // Initial Variant Creation (Mandatory)
+    const initialVariant = {
+      images: images.map((img) => ({ url: img.url })),
+      stock: Number(stock),
+      attributes: {
+        Size: size.trim(),
+      },
+      price: {
+        amount: Number(priceAmount),
+        currency: finalCurrency,
+      },
+    };
+
     const product = await productModel.create({
       title,
       description,
       category,
       price: {
-        amount: priceAmount,
+        amount: Number(priceAmount),
         currency: finalCurrency,
       },
       images,
       seller: seller._id,
+      variants: [initialVariant],
     });
+
     res.status(201).json({
-      message: "Product created successfully",
+      message: "Product created successfully with mandatory variant",
       product,
     });
   } catch (error) {
@@ -44,6 +84,7 @@ export const createProduct = async (req, res) => {
     });
   }
 };
+
 export const getSellerProducts = async (req, res) => {
   try {
     const seller = req.user;
@@ -62,6 +103,7 @@ export const getSellerProducts = async (req, res) => {
     });
   }
 };
+
 export const getAllProduct = async (req, res) => {
   try {
     const products = await productModel.find();
@@ -78,6 +120,7 @@ export const getAllProduct = async (req, res) => {
     });
   }
 };
+
 export const sellerSpecificProductDetails = async (req, res) => {
   try {
     const { productId } = req.params;
@@ -101,6 +144,7 @@ export const sellerSpecificProductDetails = async (req, res) => {
     });
   }
 };
+
 export const addProductVariant = async (req, res) => {
   try {
     const { productId } = req.params;
@@ -159,14 +203,11 @@ export const addProductVariant = async (req, res) => {
     // Add variant
     product.variants.push({
       images: uploadedImages,
-
       price: {
         amount: priceAmount,
         currency,
       },
-
       stock,
-
       attributes,
     });
 
@@ -178,7 +219,7 @@ export const addProductVariant = async (req, res) => {
       product,
     });
   } catch (error) {
-    console.error("Add Product Variant Error:", error);
+    console.error("Add Variant Error:", error);
 
     return res.status(500).json({
       message: "Failed to add product variant",
@@ -196,13 +237,13 @@ export const getSpecificProductDetails = async (req, res) => {
 
     if (!specificProduct) {
       return res.status(404).json({
-        message: "No Product Available",
+        message: "No product found with this id",
         success: false,
       });
     }
 
     return res.status(200).json({
-      message: "Specific product detail fetched successfully",
+      message: "Specific product details fetched successfully",
       success: true,
       specificProduct,
     });

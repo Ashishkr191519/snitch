@@ -1,16 +1,30 @@
 import React, { useState } from "react";
-import { Search, Heart, ShoppingBag, User, X } from "lucide-react";
+import {
+  Search,
+  Heart,
+  ShoppingBag,
+  User,
+  X,
+  Package,
+  LogOut,
+  LayoutDashboard,
+  Phone,
+} from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { useSelector } from "react-redux";
+import { useAuth } from "../../auth/hook/useAuth";
 
 const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { handleLogout } = useAuth();
+
   const cart = useSelector((state) => state.cart.items);
   const user = useSelector((state) => state.auth.user);
 
   const [showSearch, setShowSearch] = useState(false);
   const [localQuery, setLocalQuery] = useState("");
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
 
   // Homepage passes onSearch (live filtering). Other pages fall back to local state + navigate.
   const searchValue = onSearch ? searchQuery : localQuery;
@@ -27,10 +41,7 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
     e.preventDefault();
 
     if (onSearch) {
-      // Already on homepage -> scroll to the products
-      document
-        .getElementById("catalog")
-        ?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
     } else if (searchValue.trim()) {
       navigate(`/home?search=${encodeURIComponent(searchValue.trim())}`);
       setShowSearch(false);
@@ -43,136 +54,58 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
   };
 
   const navItems = [
-    {
-      label: "Shop",
-      path: "/home",
-    },
-    {
-      label: "Men",
-      path: "/home/mens",
-    },
-    {
-      label: "Women",
-      path: "/home/womens",
-    },
-    {
-      label: "Kids",
-      path: "/home/kids",
-    },
-  
+    { label: "Shop", path: "/home" },
+    { label: "Men", path: "/home/mens" },
+    { label: "Women", path: "/home/womens" },
+    { label: "Kids", path: "/home/kids" },
   ];
 
-  // Check which navbar item is currently active
   const isActive = (item) => {
-    const searchParams = new URLSearchParams(location.search);
-
-    // Shop
-    if (item.label === "Shop") {
-      return (
-        location.pathname === "/home" && !location.search && !location.hash
-      );
-    }
-
-    // New Arrivals
-    if (item.label === "New Arrivals") {
-      return (
-        location.pathname === "/home" && searchParams.get("category") === "new"
-      );
-    }
-
-    // Men
-    if (item.label === "Men") {
-      return (
-        location.pathname === "/home" && searchParams.get("category") === "men"
-      );
-    }
-
-    // Women
-    if (item.label === "Women") {
-      return (
-        location.pathname === "/home" &&
-        searchParams.get("category") === "women"
-      );
-    }
-
-    // Collections
-    if (item.label === "Collections") {
-      return location.pathname === "/home" && location.hash === "#lookbook";
-    }
-
-    return false;
+    return location.pathname === item.path;
   };
 
   return (
-    <div className="w-full bg-[#f8f9fa]/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-5 lg:px-6">
-        <div className="h-16 flex items-center justify-between gap-4">
-          {/* ==================== LOGO ==================== */}
-
-          <div className="flex items-center">
+    <div className="bg-[#f9f9f9]/90 backdrop-blur-md border-b border-[#ececeb] transition-all duration-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between h-14 md:h-16">
+          {/* ==================== LEFT: LOGO ==================== */}
+          <div className="flex-shrink-0">
             <button
-              type="button"
               onClick={() => navigate("/home")}
-              className="text-2xl font-display font-semibold tracking-wide tracking-tight text-[#111111] transition-colors duration-300 no-underline"
+              className="text-xl md:text-2xl font-bold tracking-widest text-[#222222] font-serif uppercase cursor-pointer bg-transparent border-none p-0"
             >
               SNITCH
             </button>
           </div>
 
-          {/* ==================== DESKTOP NAVIGATION ==================== */}
-
-          <nav className="hidden md:flex items-center gap-7 lg:gap-9 font-semibold">
+          {/* ==================== CENTER: NAV LINKS ==================== */}
+          <nav className="hidden md:flex items-center space-x-8">
             {navItems.map((item) => {
               const active = isActive(item);
-
               return (
                 <button
                   key={item.label}
-                  type="button"
                   onClick={() => navigate(item.path)}
-                  className={`
-          group relative py-2 text-sm no-underline
-          transition-colors duration-300
-          ${
-            active
-              ? "text-emerald-700"
-              : "text-[#222222] hover:text-emerald-700"
-          }
-        `}
+                  className={`text-xs uppercase tracking-widest transition-colors duration-300 cursor-pointer bg-transparent border-none py-1 relative ${active ? "text-emerald-700 font-semibold" : "text-[#222222] hover:text-emerald-700"
+                    }`}
                 >
                   {item.label}
-
-                  {/* Hover Underline Only */}
-                  <span
-                    className="
-            absolute left-0 bottom-0
-            h-[2px] w-0
-            bg-emerald-700
-            rounded-full
-            opacity-0
-            group-hover:w-full
-            group-hover:opacity-100
-            transition-all duration-300 ease-out
-          "
-                  />
+                  {active && (
+                    <span className="absolute bottom-0 left-0 w-full h-[2px] bg-emerald-700" />
+                  )}
                 </button>
               );
             })}
           </nav>
 
-          {/* ==================== ACTIONS ==================== */}
-
-          <div className="flex items-center gap-1">
-            {/* Search */}
+          {/* ==================== RIGHT: ICONS ==================== */}
+          <div className="flex items-center space-x-1 sm:space-x-3">
+            {/* Search Toggle */}
             <button
               type="button"
               aria-label="Search"
-              onClick={() => (showSearch ? closeSearch() : setShowSearch(true))}
-              className={`p-2 transition-colors duration-300 no-underline ${
-                showSearch
-                  ? "text-emerald-700"
-                  : "text-[#222222] hover:text-emerald-700"
-              }`}
+              onClick={() => setShowSearch(!showSearch)}
+              className="p-2 text-[#222222] hover:text-emerald-700 transition-colors duration-300"
             >
               <Search size={19} strokeWidth={1.8} />
             </button>
@@ -185,7 +118,6 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
               className="p-2 relative text-[#222222] hover:text-emerald-700 transition-colors duration-300 no-underline"
             >
               <Heart size={19} strokeWidth={1.8} />
-
               {wishlist.length > 0 && (
                 <span className="absolute top-0 right-0 w-4 h-4 bg-black text-white text-[9px] rounded-full flex items-center justify-center">
                   {wishlist.length}
@@ -201,35 +133,120 @@ const Navbar = ({ wishlist = [], searchQuery = "", onSearch }) => {
               className="p-2 relative text-[#222222] hover:text-emerald-700 transition-colors duration-300 no-underline"
             >
               <ShoppingBag size={19} strokeWidth={1.8} />
-
               <span className="absolute top-0 right-0 w-4 h-4 bg-black text-white text-[9px] rounded-full flex items-center justify-center">
                 {cart?.length || 0}
               </span>
             </button>
 
-            {/* Profile */}
-            <button
-              type="button"
-              aria-label="Profile"
-              title={user ? `${user.fullname || user.email} (${user.role})` : "Sign In"}
-              onClick={() => {
-                if (!user) {
-                  navigate("/auth/login");
-                } else if (user.role === "seller") {
-                  navigate("/seller/dashboard");
-                } else {
-                  navigate("/home");
-                }
-              }}
-              className="hidden sm:flex ml-1 w-8 h-8 rounded-full bg-black text-white items-center justify-center hover:bg-emerald-700 transition-colors duration-300 no-underline cursor-pointer"
-            >
-              <User size={16} strokeWidth={1.8} />
-            </button>
+            {/* Profile Dropdown Container */}
+            <div className="relative ml-1">
+              <button
+                type="button"
+                aria-label="Profile"
+                title={user ? `${user.fullname || user.email}` : "Sign In"}
+                onClick={() => {
+                  if (!user) {
+                    navigate("/auth/login");
+                  } else {
+                    setShowProfileMenu((prev) => !prev);
+                  }
+                }}
+                className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center hover:bg-emerald-700 transition-colors duration-300 cursor-pointer"
+              >
+                <User size={16} strokeWidth={1.8} />
+              </button>
+
+              {/* Profile Dropdown Menu */}
+              {showProfileMenu && user && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setShowProfileMenu(false)}
+                  />
+
+                  <div className="absolute right-0 mt-2 w-64 rounded-xl bg-white p-2 shadow-2xl border border-gray-100 z-50 animate-fadeIn">
+                    {/* User Info Header */}
+                    <div className="border-b border-gray-100 p-3">
+                      <p className="font-semibold text-sm truncate text-black">
+                        {user.fullname || "User"}
+                      </p>
+                      <p className="text-xs text-gray-500 truncate mt-0.5">
+                        {user.email}
+                      </p>
+                      {user.contact && (
+                        <p className="text-[11px] text-gray-600 mt-1.5 flex items-center gap-1.5">
+                          <Phone size={12} className="text-gray-400" />
+                          +91 {user.contact}
+                        </p>
+                      )}
+                      <span className="inline-block mt-2 px-2 py-0.5 text-[9px] uppercase tracking-wider font-semibold rounded bg-gray-100 text-gray-700">
+                        {user.role === "seller" ? "Seller Account" : "Buyer Account"}
+                      </span>
+                    </div>
+
+                    {/* Navigation Links */}
+                    <div className="py-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowProfileMenu(false);
+                          navigate("/home/orders");
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition text-left"
+                      >
+                        <Package size={15} />
+                        <span>My Orders & Tracking</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowProfileMenu(false);
+                          navigate("/home/wishlist");
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition text-left"
+                      >
+                        <Heart size={15} />
+                        <span>My Wishlist ({wishlist?.length || 0})</span>
+                      </button>
+
+                      {user.role === "seller" && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowProfileMenu(false);
+                            navigate("/seller/dashboard");
+                          }}
+                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition text-left"
+                        >
+                          <LayoutDashboard size={15} />
+                          <span>Seller Dashboard</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Logout Button */}
+                    <div className="border-t border-gray-100 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowProfileMenu(false);
+                          handleLogout();
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition text-left"
+                      >
+                        <LogOut size={15} />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
         {/* ==================== SEARCH BAR ==================== */}
-
         {showSearch && (
           <form onSubmit={handleSearchSubmit} className="pb-3">
             <div className="relative">

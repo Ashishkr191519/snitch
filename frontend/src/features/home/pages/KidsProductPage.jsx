@@ -265,8 +265,8 @@ const KidsProducts = () => {
               ) : (
                 <button
                   type="button"
-                  onClick={() => handleSearchChange("")}
-                  className="mt-5 bg-black px-6 py-3 text-xs uppercase tracking-wider text-white"
+                  onClick={() => navigate("/home")}
+                  className="mt-5 bg-black px-6 py-3 text-xs uppercase tracking-wider text-white hover:bg-emerald-700 transition cursor-pointer"
                 >
                   View All Products
                 </button>

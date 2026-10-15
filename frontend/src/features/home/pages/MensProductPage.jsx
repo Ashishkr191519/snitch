@@ -265,7 +265,7 @@ const MenProducts = () => {
               ) : (
                 <button
                   type="button"
-                  onClick={() => handleSearchChange("")}
+                  onClick={() => navigate("/home")}
                   className="mt-5 bg-black px-6 py-3 text-xs uppercase tracking-wider text-white"
                 >
                   View All Products

@@ -266,7 +266,7 @@ const WomenProducts = () => {
               ) : (
                 <button
                   type="button"
-                  onClick={() => handleSearchChange("")}
+                  onClick={() => navigate("/home")}
                   className="mt-5 bg-black px-6 py-3 text-xs uppercase tracking-wider text-white"
                 >
                   View All Products
@@ -309,9 +309,8 @@ const WomenProducts = () => {
                             alt={product.images?.[0]?.alt || product.title}
                             loading="lazy"
                             decoding="async"
-                            className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
-                              outOfStock ? "grayscale" : ""
-                            }`}
+                            className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${outOfStock ? "grayscale" : ""
+                              }`}
                           />
                         ) : (
                           <div className="flex h-full items-center justify-center text-xs text-gray-400">

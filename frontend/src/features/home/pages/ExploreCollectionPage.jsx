@@ -937,19 +937,19 @@ const ExploreCollectionPage = () => {
                 Shop All
               </button>
               <button
-                onClick={() => navigate("/home/mens")}
+                onClick={() => navigate("/home/men")}
                 className="hover:text-white transition cursor-pointer"
               >
                 Men
               </button>
               <button
-                onClick={() => navigate("/home/womens")}
+                onClick={() => navigate("/home/women")}
                 className="hover:text-white transition cursor-pointer"
               >
                 Women
               </button>
               <button
-                onClick={() => navigate("/home/kids")}
+                onClick={() => navigate("/home/kid")}
                 className="hover:text-white transition cursor-pointer"
               >
                 Kids

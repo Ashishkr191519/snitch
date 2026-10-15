@@ -65,6 +65,8 @@ const ProductDetails = () => {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [addedToBag, setAddedToBag] = useState(false);
+  const [isAddingToBag, setIsAddingToBag] = useState(false);
+  const [isBuyingNow, setIsBuyingNow] = useState(false);
   const [zoomed, setZoomed] = useState(false);
 
   // ==========================================
@@ -187,11 +189,18 @@ const ProductDetails = () => {
   };
 
   const handleBuyNow = async () => {
+    if (!isVariantSelected || !selectedVariant?._id) {
+      setToastMessage("Please select a size first");
+      setShowToast(true);
+      return;
+    }
+
+    if (!canPurchase || isBuyingNow || isAddingToBag) {
+      return;
+    }
+
     try {
-      if (!selectedVariant?._id) {
-        console.error("Please select a variant");
-        return;
-      }
+      setIsBuyingNow(true);
 
       await handleAddToCart({
         productId: product._id,
@@ -202,6 +211,10 @@ const ProductDetails = () => {
       navigate("/home/cart");
     } catch (error) {
       console.error("Buy Now Error:", error);
+      setToastMessage("Failed to proceed to checkout");
+      setShowToast(true);
+    } finally {
+      setIsBuyingNow(false);
     }
   };
 
@@ -292,32 +305,27 @@ const ProductDetails = () => {
   // ==========================================
 
   const addToBagAction = async () => {
-    if (!selectedVariant) {
+    if (!isVariantSelected || !selectedVariant?._id) {
+      setToastMessage("Please select a size first");
+      setShowToast(true);
       return;
     }
 
-    if (!canPurchase) {
+    if (!canPurchase || isAddingToBag || isBuyingNow) {
       return;
     }
 
     if (!product?._id) {
-      console.log("Product not loaded");
-      return;
-    }
-
-    if (!selectedVariant?._id) {
-      console.log("Please select a variant");
       return;
     }
 
     try {
+      setIsAddingToBag(true);
       const response = await handleAddToCart({
         productId: product._id,
         variantId: selectedVariant._id,
         quantity,
       });
-
-      console.log("Added to cart:", response);
 
       setAddedToBag(true);
       setToastMessage(`${product.title} Added To Atelier Bag`);
@@ -329,6 +337,10 @@ const ProductDetails = () => {
       }, 3000);
     } catch (error) {
       console.error("Add to cart failed:", error);
+      setToastMessage("Failed to add to bag");
+      setShowToast(true);
+    } finally {
+      setIsAddingToBag(false);
     }
   };
 
@@ -842,37 +854,55 @@ const ProductDetails = () => {
                 {/* ADD TO BAG */}
                 <button
                   type="button"
-                  disabled={!canPurchase}
+                  disabled={!canPurchase || isAddingToBag || isBuyingNow}
                   onClick={addToBagAction}
                   className="w-full h-12 bg-transparent text-black border border-black hover:bg-black hover:text-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-black font-semibold text-[11px] uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-2 rounded-lg cursor-pointer"
                 >
-                  <ShoppingBag size={16} strokeWidth={1.8} />
-                  <span>
-                    {!isVariantSelected
-                      ? "SELECT SIZE OPTION"
-                      : isOutOfStock
-                        ? "OUT OF STOCK"
-                        : addedToBag
-                          ? "ADDED TO BAG"
-                          : "ADD TO BAG"}
-                  </span>
+                  {isAddingToBag ? (
+                    <>
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-black/30 border-t-black" />
+                      <span>ADDING TO BAG...</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag size={16} strokeWidth={1.8} />
+                      <span>
+                        {!isVariantSelected
+                          ? "SELECT SIZE OPTION"
+                          : isOutOfStock
+                            ? "OUT OF STOCK"
+                            : addedToBag
+                              ? "ADDED TO BAG ✓"
+                              : "ADD TO BAG"}
+                      </span>
+                    </>
+                  )}
                 </button>
 
                 {/* BUY NOW */}
                 <button
                   type="button"
-                  disabled={!canPurchase}
+                  disabled={!canPurchase || isBuyingNow || isAddingToBag}
                   onClick={handleBuyNow}
-                  className="w-full h-12 bg-black text-white hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-[11px] uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-2 rounded-lg shadow-sm cursor-pointer"
+                  className="w-full h-12 bg-black text-white hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-[11px] uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-2 rounded-lg shadow-sm cursor-pointer"
                 >
-                  <span>
-                    {!isVariantSelected
-                      ? "SELECT SIZE OPTION"
-                      : isOutOfStock
-                        ? "OUT OF STOCK"
-                        : "BUY NOW"}
-                  </span>
-                  <ArrowRight size={16} />
+                  {isBuyingNow ? (
+                    <>
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                      <span>PROCEEDING...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>
+                        {!isVariantSelected
+                          ? "SELECT SIZE OPTION"
+                          : isOutOfStock
+                            ? "OUT OF STOCK"
+                            : "BUY NOW"}
+                      </span>
+                      <ArrowRight size={16} />
+                    </>
+                  )}
                 </button>
               </div>
 

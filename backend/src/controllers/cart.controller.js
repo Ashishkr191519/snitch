@@ -15,10 +15,12 @@ export const addToCart = async (req, res) => {
 
     const userId = req.user._id;
 
-    const product = await productModel.findOne({
-      _id: productId,
-      "variants._id": variantId,
-    });
+    const product = await productModel
+      .findOne({
+        _id: productId,
+        "variants._id": variantId,
+      })
+      .select("price variants");
 
     if (!product) {
       return res.status(404).json({

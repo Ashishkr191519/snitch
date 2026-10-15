@@ -55,8 +55,10 @@ export const useCart = () => {
         quantity,
       });
 
-      // Fetch updated aggregation response
-      await handleGetCart();
+      // Update cart state in background without blocking navigation
+      handleGetCart().catch((err) =>
+        console.error("Cart background refresh error:", err.message)
+      );
 
       return response;
     } catch (error) {

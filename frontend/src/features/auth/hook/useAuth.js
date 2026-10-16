@@ -63,35 +63,89 @@ export const useAuth = () => {
 
       const res = await registerUser(payload);
 
-      toast.success(res?.message || "Registration successful! Please verify your email.");
+      const isResend =
+        res?.message &&
+        res.message.toLowerCase().includes("already registered");
+
+      const successMessage = isResend
+        ? res.message
+        : "Registration successful! A verification link has been sent to your email. Please verify your account before logging in.";
+
+      toast.success(successMessage, {
+        autoClose: 7000,
+      });
 
       reset();
-      navigate("/auth/login");
+      navigate("/auth/login", {
+        state: {
+          registeredEmail: payload.email,
+          justRegistered: true,
+        },
+      });
 
       return res;
     } catch (error) {
-      const message = error?.response?.data?.message || "Registration failed";
+      const message =
+        error?.response?.data?.message || "Registration failed. Please try again.";
 
       dispatch(setError(message));
-      toast.error(message);
+      toast.error(message, {
+        autoClose: 5000,
+      });
 
       throw error;
     } finally {
       dispatch(setLoading(false));
     }
   };
+
   const handleLogin = async (data) => {
     try {
       dispatch(setLoading(true));
       dispatch(setError(null));
+
       const res = await loginUser(data);
+
       if (res?.token) {
         localStorage.setItem("token", res.token);
       }
       dispatch(setUser(res.user));
+      toast.success(res?.message || "Logged in successfully! Welcome back.", {
+        autoClose: 4000,
+      });
       return res;
     } catch (error) {
-      dispatch(setError(error?.response?.data?.message || "Login failed"));
+      const status = error?.response?.status;
+      const serverMessage = error?.response?.data?.message;
+
+      let errorMessage = "Invalid credentials. Please check your email and password.";
+
+      if (status === 403) {
+        // Email not verified
+        errorMessage =
+          serverMessage ||
+          "Please verify your email address. A verification link was sent to your inbox.";
+        dispatch(setError(errorMessage));
+        toast.warn(errorMessage, {
+          autoClose: 6000,
+        });
+      } else if (status === 401) {
+        // Invalid email or password
+        errorMessage =
+          serverMessage || "Invalid email or password. Please try again.";
+        dispatch(setError(errorMessage));
+        toast.error(errorMessage, {
+          autoClose: 5000,
+        });
+      } else {
+        errorMessage =
+          serverMessage || "Unable to log in. Please try again later.";
+        dispatch(setError(errorMessage));
+        toast.error(errorMessage, {
+          autoClose: 5000,
+        });
+      }
+
       throw error;
     } finally {
       dispatch(setLoading(false));

@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useForm } from "react-hook-form";
 import { useAuth } from "../hook/useAuth";
 import GooleButton from "../components/GooleButton";
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft, Lock, Mail, AlertCircle } from "lucide-react";
 
 const Login = () => {
   const {
@@ -16,6 +16,23 @@ const Login = () => {
     handleLogin,
     navigate,
   } = useAuth();
+
+  const location = useLocation();
+  const justRegistered = location.state?.justRegistered;
+  const registeredEmail = location.state?.registeredEmail;
+  const [formError, setFormError] = useState("");
+
+  const onSubmit = async (data) => {
+    try {
+      setFormError("");
+      await handleLogin(data);
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        "Invalid credentials. Please check your email and password.";
+      setFormError(msg);
+    }
+  };
 
   return (
     <div className="min-h-screen w-full bg-[#f8f9fa] flex flex-col lg:flex-row">
@@ -86,9 +103,36 @@ const Login = () => {
             </p>
           </header>
 
+          {/* Verification Notification Banner if redirected after registration */}
+          {justRegistered && (
+            <div className="mb-5 flex items-start gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50/80 p-3.5 text-xs text-emerald-950 shadow-xs">
+              <Mail size={16} className="mt-0.5 shrink-0 text-emerald-700" />
+              <div>
+                <p className="font-semibold text-emerald-900">
+                  Please Verify Your Email
+                </p>
+                <p className="mt-0.5 text-emerald-800 leading-relaxed">
+                  We've sent a verification link to{" "}
+                  <strong className="font-mono text-emerald-950 font-semibold">
+                    {registeredEmail || "your email address"}
+                  </strong>
+                  . Please check your inbox and click the link to activate your account.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Inline Error Alert */}
+          {formError && (
+            <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 shadow-xs">
+              <AlertCircle size={15} className="shrink-0 text-red-500" />
+              <span className="font-medium">{formError}</span>
+            </div>
+          )}
+
           {/* Login Form */}
           <form
-            onSubmit={handleSubmit(handleLogin)}
+            onSubmit={handleSubmit(onSubmit)}
             className="flex flex-col space-y-4 sm:space-y-5"
             noValidate
           >

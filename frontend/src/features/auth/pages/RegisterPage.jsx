@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../hook/useAuth";
 import GooleButton from "../components/GooleButton";
-import { ArrowLeft, ShieldCheck, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Eye, EyeOff, AlertCircle } from "lucide-react";
 
 const Register = () => {
   const {
@@ -20,7 +21,20 @@ const Register = () => {
     checkingSeller,
   } = useAuth();
 
+  const [formError, setFormError] = useState("");
   const password = watch("password");
+
+  const onSubmit = async (data) => {
+    try {
+      setFormError("");
+      await handleRegister(data);
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        "Registration failed. Please check your information and try again.";
+      setFormError(msg);
+    }
+  };
 
   return (
     <div className="min-h-screen w-full bg-[#f8f9fa] flex flex-col lg:flex-row">
@@ -91,9 +105,17 @@ const Register = () => {
             </p>
           </header>
 
+          {/* Inline Error Alert */}
+          {formError && (
+            <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 shadow-xs">
+              <AlertCircle size={15} className="shrink-0 text-red-500" />
+              <span className="font-medium">{formError}</span>
+            </div>
+          )}
+
           {/* Form */}
           <form
-            onSubmit={handleSubmit(handleRegister)}
+            onSubmit={handleSubmit(onSubmit)}
             className="flex flex-col space-y-4 sm:space-y-4.5"
             noValidate
           >

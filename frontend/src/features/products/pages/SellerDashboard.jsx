@@ -45,6 +45,7 @@ const SellerDashboard = () => {
 
   useEffect(() => {
     handleGetSellerProduct();
+    fetchSellerOrders();
   }, []);
 
   const fetchSellerOrders = async () => {

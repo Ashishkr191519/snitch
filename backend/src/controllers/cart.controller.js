@@ -472,12 +472,17 @@ export const getSellerOrders = async (req, res) => {
     // Seller ke saare products find karein
     const sellerProducts = await productModel.find({ seller: sellerId }).select("_id");
     const productIds = sellerProducts.map((p) => p._id);
+    const productIdStrings = productIds.map((p) => p.toString());
+    const allMatchingIds = [...productIds, ...productIdStrings];
 
-    // Paid orders jisme seller ke products hain
+    // Paid ya placed orders jisme seller ke products hain
     const orders = await paymentModel
       .find({
-        status: "paid",
-        "orderItems.productId": { $in: productIds },
+        $or: [
+          { status: "paid" },
+          { orderStatus: { $in: ["placed", "processing", "shipped", "delivered"] } },
+        ],
+        "orderItems.productId": { $in: allMatchingIds },
       })
       .populate("user", "fullname email contact")
       .sort({ createdAt: -1 });

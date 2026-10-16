@@ -7,12 +7,16 @@ const isProduction = process.env.NODE_ENV === "production";
 const getClientUrl = () => process.env.CLIENT_URL || "http://localhost:5173";
 const getServerUrl = () => process.env.SERVER_URL || "http://localhost:3000";
 
-const getCookieOptions = () => ({
-  httpOnly: true,
-  secure: isProduction,
-  sameSite: isProduction ? "none" : "lax",
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-});
+const getCookieOptions = () => {
+  const clientUrl = getClientUrl();
+  const isHttps = clientUrl.startsWith("https://") || Boolean(process.env.VERCEL);
+  return {
+    httpOnly: true,
+    secure: isHttps,
+    sameSite: isHttps ? "none" : "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
+};
 
 export const registerUser = async (req, res) => {
   const { fullname, contact, password, isSeller, email } = req.body;

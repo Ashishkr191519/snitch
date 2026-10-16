@@ -2,7 +2,7 @@ import axios from "axios";
 
 const API_BASE = import.meta.env.VITE_API_URL || "";
 
-const cartInstance = axios.create({
+export const cartInstance = axios.create({
   baseURL: `${API_BASE}/api/cart`,
   withCredentials: true,
 });
@@ -63,10 +63,21 @@ export const verifyCartOrder = async ({
     razorpay_payment_id,
     razorpay_signature,
   });
-  return response.data
+  return response.data;
 };
 export const getMyOrders = async () => {
   const response = await cartInstance.get("/orders/my-orders");
   return response.data;
 };
 
+export const getSellerOrders = async () => {
+  const response = await cartInstance.get("/orders/seller-orders");
+  return response.data;
+};
+
+export const updateOrderStatus = async ({ orderId, orderStatus }) => {
+  const response = await cartInstance.patch(`/orders/status/${orderId}`, {
+    orderStatus,
+  });
+  return response.data;
+};

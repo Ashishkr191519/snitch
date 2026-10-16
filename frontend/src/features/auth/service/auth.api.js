@@ -45,3 +45,9 @@ export const resetPasswordUser = async (data) => {
   return response.data;
 };
 
+export const getSellerStatusApi = async () => {
+  const response = await authApiInstance.get("/seller-status");
+  return response.data;
+};
+
+

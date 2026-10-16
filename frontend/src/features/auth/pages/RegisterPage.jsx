@@ -16,6 +16,8 @@ const Register = () => {
     setShowConfirmPassword,
     setShowPassword,
     navigate,
+    sellerExists,
+    checkingSeller,
   } = useAuth();
 
   const password = watch("password");
@@ -298,21 +300,51 @@ const Register = () => {
             </div>
 
             {/* SELLER ACCOUNT TOGGLE */}
-            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-3.5 transition hover:bg-gray-100 hover:border-gray-300">
-              <div className="pr-3">
-                <p className="text-xs sm:text-sm font-semibold text-gray-900">
-                  Register as Seller
-                </p>
-                <p className="mt-0.5 text-[11px] sm:text-xs text-gray-500">
-                  Enable seller privileges to list & manage products
-                </p>
+            {sellerExists ? (
+              <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-gray-100/80 p-3 sm:p-3.5 opacity-75 cursor-not-allowed">
+                <div className="pr-3">
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs sm:text-sm font-semibold text-gray-700">
+                      Store Owner (Seller)
+                    </p>
+                    <span className="text-[10px] font-mono uppercase bg-neutral-200 text-neutral-800 px-2 py-0.5 rounded-full font-semibold">
+                      Registered
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] sm:text-xs text-gray-500">
+                    Store owner slot claimed. Only buyer accounts are permitted.
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  disabled
+                  checked={false}
+                  readOnly
+                  className="h-4.5 w-4.5 rounded cursor-not-allowed accent-gray-400 shrink-0"
+                />
               </div>
-              <input
-                type="checkbox"
-                {...register("isSeller")}
-                className="h-4.5 w-4.5 rounded cursor-pointer accent-black shrink-0"
-              />
-            </label>
+            ) : (
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-3 sm:p-3.5 transition hover:bg-emerald-50 hover:border-emerald-300">
+                <div className="pr-3">
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs sm:text-sm font-semibold text-gray-900">
+                      Register as Store Owner (Seller)
+                    </p>
+                    <span className="text-[10px] font-mono uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-semibold">
+                      Available
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] sm:text-xs text-gray-500">
+                    Claim single store owner privileges to manage atelier products
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  {...register("isSeller")}
+                  className="h-4.5 w-4.5 rounded cursor-pointer accent-black shrink-0"
+                />
+              </label>
+            )}
 
             {/* SUBMIT BUTTON */}
             <button

@@ -8,6 +8,7 @@ import {
   logoutUser,
   forgotPassword,
   resetPassword,
+  getSellerStatus,
 } from "../controllers/auth.controller.js";
 import {
   registerValidator,
@@ -35,6 +36,7 @@ authRouter.get(
   googleCallback,
 );
 authRouter.post("/register", registerValidator, registerUser);
+authRouter.get("/seller-status", getSellerStatus);
 authRouter.get("/verify-email", verifyEmail);
 authRouter.post("/login", loginUser);
 authRouter.post("/forgot-password", forgotPasswordValidator, forgotPassword);

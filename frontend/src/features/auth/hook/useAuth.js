@@ -6,10 +6,11 @@ import {
   registerUser,
   forgotPasswordUser,
   resetPasswordUser,
+  getSellerStatusApi,
 } from "../service/auth.api";
 import { setError, setLoading, setUser } from "../state/authSlice";
 import { useForm } from "react-hook-form";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 export const useAuth = () => {
@@ -28,8 +29,30 @@ export const useAuth = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [sellerExists, setSellerExists] = useState(false);
+  const [checkingSeller, setCheckingSeller] = useState(true);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let isMounted = true;
+    const checkSeller = async () => {
+      try {
+        const res = await getSellerStatusApi();
+        if (isMounted && res?.success) {
+          setSellerExists(!!res.sellerExists);
+        }
+      } catch (err) {
+        console.error("Seller status error:", err);
+      } finally {
+        if (isMounted) setCheckingSeller(false);
+      }
+    };
+    checkSeller();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleRegister = async (data) => {
     try {
@@ -162,5 +185,7 @@ export const useAuth = () => {
     reset,
     handleGetMe,
     handleLogout,
+    sellerExists,
+    checkingSeller,
   };
 };

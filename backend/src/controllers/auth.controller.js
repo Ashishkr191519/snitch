@@ -73,6 +73,17 @@ export const registerUser = async (req, res) => {
       }
     }
 
+    if (isSeller) {
+      const existingSeller = await userModel.findOne({ role: "seller" });
+      if (existingSeller) {
+        return res.status(403).json({
+          message: "A store owner already exists. You are not authorized to register as a seller.",
+          success: false,
+          err: "seller_limit_reached",
+        });
+      }
+    }
+
     const user = await userModel.create({
       fullname,
       email,
@@ -539,5 +550,22 @@ export const resetPassword = async (req, res) => {
     });
   }
 };
+
+export const getSellerStatus = async (req, res) => {
+  try {
+    const existingSeller = await userModel.findOne({ role: "seller" });
+    return res.status(200).json({
+      success: true,
+      sellerExists: !!existingSeller,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to check seller status",
+      error: error.message,
+    });
+  }
+};
+
 
 

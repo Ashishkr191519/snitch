@@ -417,7 +417,6 @@ export const logoutUser = async (req, res) => {
     success: true,
   });
 };
-
 export const forgotPassword = async (req, res) => {
   const { email } = req.body;
 
@@ -495,7 +494,6 @@ export const forgotPassword = async (req, res) => {
     });
   }
 };
-
 export const resetPassword = async (req, res) => {
   const { token, password } = req.body;
 

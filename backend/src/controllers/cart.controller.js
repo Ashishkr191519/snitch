@@ -100,7 +100,6 @@ export const addToCart = async (req, res) => {
     });
   }
 };
-
 export const getCart = async (req, res) => {
   try {
     const user = req.user;
@@ -133,7 +132,6 @@ export const getCart = async (req, res) => {
     });
   }
 };
-
 export const incrementQuantity = async (req, res) => {
   try {
     const { productId, variantId } = req.params;
@@ -200,7 +198,6 @@ export const incrementQuantity = async (req, res) => {
     });
   }
 };
-
 export const decrementQuantity = async (req, res) => {
   try {
     const { productId, variantId } = req.params;
@@ -300,7 +297,6 @@ export const removeItem = async (req, res) => {
     return res.status(500).json({ success: false, message: error.message });
   }
 };
-
 export const createCartOrder = async (req, res) => {
   try {
     const user = req.user;
@@ -374,7 +370,6 @@ export const createCartOrder = async (req, res) => {
     });
   }
 };
-
 export const verifyCartOrder = async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
@@ -448,7 +443,6 @@ export const verifyCartOrder = async (req, res) => {
     });
   }
 };
-
 // Customer ke saare placed orders fetch karne ke liye
 export const getMyOrders = async (req, res) => {
   try {
@@ -470,7 +464,6 @@ export const getMyOrders = async (req, res) => {
     });
   }
 };
-
 // Seller ke products ke orders fetch karne ke liye
 export const getSellerOrders = async (req, res) => {
   try {
@@ -502,7 +495,6 @@ export const getSellerOrders = async (req, res) => {
     });
   }
 };
-
 // Seller ya Admin dwara order status change karne ke liye
 export const updateOrderStatus = async (req, res) => {
   try {

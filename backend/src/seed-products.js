@@ -12,8 +12,11 @@ const __dirname = path.dirname(__filename);
 
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
-// Curated high-resolution editorial luxury menswear imagery (Unsplash Fashion Atelier)
+// Curated high-resolution editorial luxury fashion catalog (Men, Women, Kids)
 const productsData = [
+  // =========================================================================
+  // MEN'S COLLECTION (10 STYLES)
+  // =========================================================================
   {
     title: "Minimalist Linen Cuban Collar Shirt",
     description:
@@ -186,25 +189,6 @@ const productsData = [
     stocks: [5, 10, 8, 4],
   },
   {
-    title: "Relaxed Parachute Cargo Trousers",
-    description:
-      "Crafted from ultra-lightweight ripstop nylon. Features 6 multi-utility 3D cargo pockets, bungee drawstrings at waist and ankle hems for custom convertible draping.",
-    category: "Men",
-    price: { amount: 2299, currency: "INR" },
-    images: [
-      {
-        url: "https://images.unsplash.com/photo-1517445312882-bc9910d016b7?w=1000&auto=format&fit=crop&q=80",
-        alt: "Relaxed Parachute Cargo Trousers",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?w=1000&auto=format&fit=crop&q=80",
-        alt: "Utility Cargo Pockets Detail",
-      },
-    ],
-    sizes: ["S", "M", "L", "XL"],
-    stocks: [16, 26, 20, 11],
-  },
-  {
     title: "Textured Seersucker Resort Shirt",
     description:
       "Puckered breathable seersucker cotton engineered to keep skin cool in high humidity. Classic relaxed fit with an open revere collar and tonal stitching.",
@@ -223,24 +207,355 @@ const productsData = [
     sizes: ["S", "M", "L", "XL"],
     stocks: [15, 24, 18, 8],
   },
+
+  // =========================================================================
+  // WOMEN'S COLLECTION (10 STYLES)
+  // =========================================================================
   {
-    title: "Brushed Mohair Blend Crewneck Sweater",
+    title: "Minimalist Satin Slip Midi Dress",
     description:
-      "Super-soft brushed finish with an organic ombré gradient. Ribbed cuffs and hem provide a snug structured drape over tailored trousers or denim.",
-    category: "Men",
+      "Cut on the bias from liquid-drape silk-touch satin. Features delicate adjustable spaghetti straps, a soft cowl neckline, and a fluid silhouette that skims the body effortlessly.",
+    category: "Women",
+    price: { amount: 2799, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=1000&auto=format&fit=crop&q=80",
+        alt: "Minimalist Satin Slip Midi Dress Front",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=1000&auto=format&fit=crop&q=80",
+        alt: "Satin Dress Drape and Hem Detail",
+      },
+    ],
+    sizes: ["XS", "S", "M", "L"],
+    stocks: [12, 24, 20, 8],
+  },
+  {
+    title: "Tailored Relaxed Double-Breasted Blazer",
+    description:
+      "An oversized boyfriend silhouette woven from fine wool-blend gabardine. Structured padded shoulders, sleek jetted pockets, and tonal horn buttons for modern power dressing.",
+    category: "Women",
+    price: { amount: 4499, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1000&auto=format&fit=crop&q=80",
+        alt: "Women's Tailored Double-Breasted Blazer",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1581044777550-4cfa60707c03?w=1000&auto=format&fit=crop&q=80",
+        alt: "Blazer Lapel & Shoulder Tailoring Detail",
+      },
+    ],
+    sizes: ["XS", "S", "M", "L"],
+    stocks: [8, 16, 14, 6],
+  },
+  {
+    title: "Pleated Wide-Leg High-Rise Trousers",
+    description:
+      "Crisp double front pleats cascading into an elongated wide-leg profile. Crafted with a contoured high waistband, concealed zip fly, and breathable fluid twill fabric.",
+    category: "Women",
+    price: { amount: 2399, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1000&auto=format&fit=crop&q=80",
+        alt: "Pleated Wide-Leg High-Rise Trousers Full Silhouette",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=1000&auto=format&fit=crop&q=80",
+        alt: "Pleated Trouser Fabric & Waistband Detail",
+      },
+    ],
+    sizes: ["XS", "S", "M", "L"],
+    stocks: [14, 25, 22, 10],
+  },
+  {
+    title: "Pure Silk Button-Down Atelier Blouse",
+    description:
+      "Spun from 100% mulberry silk with a subtle pearlescent sheen. Features mother-of-pearl buttons, a French collar, and relaxed bishop sleeves with extended cuffs.",
+    category: "Women",
+    price: { amount: 2199, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1551803091-e20673f15770?w=1000&auto=format&fit=crop&q=80",
+        alt: "Pure Silk Button-Down Atelier Blouse",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1554412933-514a83d2f3c8?w=1000&auto=format&fit=crop&q=80",
+        alt: "Silk Blouse Texture and Button Detail",
+      },
+    ],
+    sizes: ["XS", "S", "M", "L"],
+    stocks: [10, 20, 18, 9],
+  },
+  {
+    title: "Textured Ribbed Knit Column Dress",
+    description:
+      "Full-length ribbed knit dress sculpted to hug your contours while offering supreme stretch and softness. Features an elegant jewel neckline and a subtle side walking slit.",
+    category: "Women",
+    price: { amount: 2599, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1000&auto=format&fit=crop&q=80",
+        alt: "Textured Ribbed Knit Column Dress Front",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1000&auto=format&fit=crop&q=80",
+        alt: "Ribbed Knit Weave & Silhouette Detail",
+      },
+    ],
+    sizes: ["XS", "S", "M", "L"],
+    stocks: [15, 26, 20, 10],
+  },
+  {
+    title: "Cropped Raw-Hem Denim Trucker Jacket",
+    description:
+      "Rigid 100% cotton heritage denim washed to an authentic vintage fade. Designed with a boxy cropped silhouette, chest flap pockets, and distressed raw edge hems.",
+    category: "Women",
     price: { amount: 3199, currency: "INR" },
     images: [
       {
-        url: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=1000&auto=format&fit=crop&q=80",
-        alt: "Brushed Mohair Blend Crewneck Sweater",
+        url: "https://images.unsplash.com/photo-1544441893-675973e31985?w=1000&auto=format&fit=crop&q=80",
+        alt: "Cropped Raw-Hem Denim Trucker Jacket",
       },
       {
-        url: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1000&auto=format&fit=crop&q=80",
-        alt: "Mohair Knit Texture Detail",
+        url: "https://images.unsplash.com/photo-1550614000-4895a10e1bfd?w=1000&auto=format&fit=crop&q=80",
+        alt: "Denim Wash & Metal Button Detail",
       },
     ],
-    sizes: ["S", "M", "L", "XL"],
-    stocks: [9, 15, 12, 6],
+    sizes: ["XS", "S", "M", "L"],
+    stocks: [9, 18, 15, 7],
+  },
+  {
+    title: "Relaxed Parachute Cargo Trousers",
+    description:
+      "Crafted from ultra-lightweight ripstop nylon. Features 6 multi-utility 3D cargo pockets, bungee drawstrings at waist and ankle hems for custom convertible draping.",
+    category: "Women",
+    price: { amount: 2299, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1517445312882-bc9910d016b7?w=1000&auto=format&fit=crop&q=80",
+        alt: "Relaxed Parachute Cargo Trousers",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?w=1000&auto=format&fit=crop&q=80",
+        alt: "Utility Cargo Pockets Detail",
+      },
+    ],
+    sizes: ["XS", "S", "M", "L"],
+    stocks: [16, 28, 22, 12],
+  },
+  {
+    title: "Chunky Cable-Knit Cropped Cardigan",
+    description:
+      "Loomed from plush alpaca and wool blend fibers. Designed with an open V-neck, oversized vintage mock-horn buttons, and deep rib knit trims.",
+    category: "Women",
+    price: { amount: 2899, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=1000&auto=format&fit=crop&q=80",
+        alt: "Chunky Cable-Knit Cropped Cardigan",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=1000&auto=format&fit=crop&q=80",
+        alt: "Cable Knit Pattern & Button Detail",
+      },
+    ],
+    sizes: ["XS", "S", "M", "L"],
+    stocks: [11, 20, 16, 8],
+  },
+  {
+    title: "Floral Tiered Bohemian Maxi Dress",
+    description:
+      "Airy georgette fabric adorned with botanical artisan prints. Cut with romantic tiered flounces, a cinched drawstring waist, and gentle flutter sleeves.",
+    category: "Women",
+    price: { amount: 3499, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=1000&auto=format&fit=crop&q=80",
+        alt: "Floral Tiered Bohemian Maxi Dress",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1518049362265-d5b2a6467637?w=1000&auto=format&fit=crop&q=80",
+        alt: "Floral Georgette Pattern Detail",
+      },
+    ],
+    sizes: ["XS", "S", "M", "L"],
+    stocks: [10, 18, 14, 6],
+  },
+  {
+    title: "Architectural Belted Trench Coat",
+    description:
+      "Durable weather-resistant cotton gabardine tailored in a storm-shield trench profile. Complete with buckle wrist cuffs, high lapels, and a sash tie belt.",
+    category: "Women",
+    price: { amount: 5499, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1000&auto=format&fit=crop&q=80",
+        alt: "Architectural Belted Trench Coat",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?w=1000&auto=format&fit=crop&q=80",
+        alt: "Trench Belt & Storm Lapel Detail",
+      },
+    ],
+    sizes: ["XS", "S", "M", "L"],
+    stocks: [6, 12, 10, 5],
+  },
+
+  // =========================================================================
+  // KIDS' COLLECTION (8 STYLES)
+  // =========================================================================
+  {
+    title: "Organic Cotton Colorblock Boxy Tee",
+    description:
+      "Super-combed 100% GOTS certified organic cotton that's ultra-gentle on sensitive skin. Features durable reinforced seams, tagless neckline, and retro pastel block panels.",
+    category: "Kids",
+    price: { amount: 899, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=1000&auto=format&fit=crop&q=80",
+        alt: "Organic Cotton Colorblock Kids Tee",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=1000&auto=format&fit=crop&q=80",
+        alt: "Kids Playful Everyday T-shirt Fit",
+      },
+    ],
+    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    stocks: [25, 35, 30, 18],
+  },
+  {
+    title: "Classic Relaxed Stretch Denim Overalls",
+    description:
+      "Durable stretch-blend denim with adjustable brass buckle shoulder straps. Built with functional kangaroo bib pockets, side button tabs, and reinforced knees for play.",
+    category: "Kids",
+    price: { amount: 1699, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=1000&auto=format&fit=crop&q=80",
+        alt: "Classic Stretch Denim Kids Overalls",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1522771930-78848d9293e8?w=1000&auto=format&fit=crop&q=80",
+        alt: "Denim Overalls Buckle & Pocket Detail",
+      },
+    ],
+    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    stocks: [18, 26, 22, 12],
+  },
+  {
+    title: "Vintage Wash Denim Trucker Jacket",
+    description:
+      "Timeless mini-me trucker jacket in soft enzyme-washed denim. Easy snap buttons, turn-down collar, and dual flap chest pockets engineered for durability and style.",
+    category: "Kids",
+    price: { amount: 1999, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1543807535-eceef0bc6599?w=1000&auto=format&fit=crop&q=80",
+        alt: "Kids Vintage Wash Denim Trucker Jacket",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1516627145497-ae6968895b74?w=1000&auto=format&fit=crop&q=80",
+        alt: "Denim Jacket Wash & Fit Detail",
+      },
+    ],
+    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    stocks: [14, 20, 18, 10],
+  },
+  {
+    title: "Cozy Fleece Zip Hoodie & Joggers Set",
+    description:
+      "Brushed thermal fleece 2-piece set with a kangaroo pocket hoodie and elasticated drawstring joggers. Ultra warm, soft, and breathable for all-day active comfort.",
+    category: "Kids",
+    price: { amount: 1899, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?w=1000&auto=format&fit=crop&q=80",
+        alt: "Cozy Fleece Zip Hoodie & Joggers Set",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1596870230751-ebdfce98ec42?w=1000&auto=format&fit=crop&q=80",
+        alt: "Fleece Fabric & Ribbed Cuffs Detail",
+      },
+    ],
+    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    stocks: [20, 30, 25, 15],
+  },
+  {
+    title: "Sunlit Gingham Tiered Cotton Dress",
+    description:
+      "Woven from 100% breathable poplin cotton with a classic gingham pattern. Designed with a tiered ruffle skirt, sweet cap sleeves, and a soft inner cotton lining.",
+    category: "Kids",
+    price: { amount: 1499, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1607453998774-d533f65dac99?w=1000&auto=format&fit=crop&q=80",
+        alt: "Sunlit Gingham Tiered Cotton Kids Dress",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=1000&auto=format&fit=crop&q=80",
+        alt: "Gingham Fabric & Ruffle Hem Detail",
+      },
+    ],
+    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    stocks: [15, 24, 20, 10],
+  },
+  {
+    title: "Striped Breathable Pique Polo",
+    description:
+      "Classic heritage knit pique cotton with horizontal contrast stripes. Features a soft ribbed collar, 2-button placket, and vented side hems for flexible movement.",
+    category: "Kids",
+    price: { amount: 999, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=1000&auto=format&fit=crop&q=80",
+        alt: "Striped Breathable Pique Kids Polo",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=1000&auto=format&fit=crop&q=80",
+        alt: "Polo Collar & Fabric Detail",
+      },
+    ],
+    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    stocks: [22, 32, 28, 14],
+  },
+  {
+    title: "Relaxed Utility Cargo Pants",
+    description:
+      "Durable stretch cotton twill with an adjustable inner waistband to grow with them. Features deep flap cargo pockets and elastic ankle cuffs.",
+    category: "Kids",
+    price: { amount: 1299, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1516627145497-ae6968895b74?w=1000&auto=format&fit=crop&q=80",
+        alt: "Kids Relaxed Utility Cargo Pants",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?w=1000&auto=format&fit=crop&q=80",
+        alt: "Cargo Pocket & Twill Stitch Detail",
+      },
+    ],
+    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    stocks: [18, 28, 24, 12],
+  },
+  {
+    title: "Chunky Cable-Knit Crewneck Jumper",
+    description:
+      "Ultra-soft non-scratchy cotton-knit sweater with traditional cable patterning. Cozy ribbed collar, cuffs, and hem to keep warmth locked in on chilly days.",
+    category: "Kids",
+    price: { amount: 1599, currency: "INR" },
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=1000&auto=format&fit=crop&q=80",
+        alt: "Kids Chunky Cable-Knit Crewneck Jumper",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1607453998774-d533f65dac99?w=1000&auto=format&fit=crop&q=80",
+        alt: "Cable Knit Pattern & Neckline Detail",
+      },
+    ],
+    sizes: ["3-4Y", "5-6Y", "7-8Y", "9-10Y"],
+    stocks: [16, 25, 20, 10],
   },
 ];
 
@@ -292,13 +607,31 @@ async function seed() {
 
     // 4. Insert products
     const inserted = await productModel.insertMany(productsToInsert);
-    console.log(`\n🎉 SUCCESS! Inserted ${inserted.length} luxury products with high-resolution images!`);
+    console.log(`\n🎉 SUCCESS! Inserted ${inserted.length} products across Men, Women & Kids!`);
+    console.log("==================================================");
+
+    const counts = {};
+    inserted.forEach((p) => {
+      counts[p.category] = (counts[p.category] || 0) + 1;
+    });
+
+    console.log("Category breakdown:");
+    Object.entries(counts).forEach(([cat, num]) => {
+      console.log(`  - ${cat}: ${num} products`);
+    });
+
     console.log("==================================================");
     inserted.forEach((p, idx) => {
-      console.log(`${idx + 1}. ${p.title} — ₹${p.price.amount} [Variants: ${p.variants.length}]`);
+      console.log(
+        `${String(idx + 1).padStart(2, " ")}. [${p.category.padEnd(5, " ")}] ${p.title} — ₹${p.price.amount} (${p.variants.length} sizes)`
+      );
     });
     console.log("==================================================");
-    console.log("Check your storefront at: http://localhost:5173/home");
+    console.log("Check your storefront at:");
+    console.log("  • Shop All: http://localhost:5173/home");
+    console.log("  • Men:      http://localhost:5173/home/mens");
+    console.log("  • Women:    http://localhost:5173/home/womens");
+    console.log("  • Kids:     http://localhost:5173/home/kids");
 
     process.exit(0);
   } catch (error) {
